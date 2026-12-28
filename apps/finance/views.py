@@ -31,8 +31,27 @@ def _can_manage_finance(user):
     return user.is_active and user.is_superuser
 
 
+def _can_view_finance(user):
+    if not user.is_active:
+        return False
+
+    if user.is_superuser:
+        return True
+
+    return user.is_staff and (
+        user.has_perm('finance.view_invoice')
+        or user.groups.filter(
+            name__in=(
+                'Super Administrator',
+                'College Administrator',
+                'Finance Officer',
+            )
+        ).exists()
+    )
+
+
 def _require_finance(user):
-    if not _can_manage_finance(user):
+    if not _can_view_finance(user):
         raise PermissionDenied
 
 
