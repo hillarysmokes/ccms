@@ -1,0 +1,61 @@
+{% extends "base/base.html" %}
+{% block title %}Pay invoice {{ invoice.invoice_number }} | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero">
+  <div class="container">
+    <a class="back-link" href="{% url 'finance:student-invoice-list' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> My invoices</a>
+    <span class="eyebrow eyebrow-blue">STUDENT FINANCES</span>
+    <h1>Pay invoice {{ invoice.invoice_number }}</h1>
+    <p>{% if invoice.application %}{{ invoice.application.course.name }}{% else %}{{ invoice.description|default:"Course fees" }}{% endif %}</p>
+  </div>
+</header>
+<section class="section">
+  <div class="container reading-column">
+    <div class="form-panel mb-4">
+      <h2 class="h5">Invoice summary</h2>
+      <dl class="row mb-0">
+        <dt class="col-6">Invoice</dt><dd class="col-6 text-end">{{ invoice.invoice_number }}</dd>
+        <dt class="col-6">Course</dt><dd class="col-6 text-end">{% if invoice.application %}{{ invoice.application.course.name }}{% else %}{{ invoice.description|default:"Course fees" }}{% endif %}</dd>
+        <dt class="col-6">Outstanding balance</dt><dd class="col-6 text-end fw-bold">{{ invoice.currency }} {{ invoice.balance_due|floatformat:2 }}</dd>
+      </dl>
+    </div>
+    {% if active_attempt %}
+      <div class="alert alert-info" role="status">
+        A {{ active_attempt.get_provider_display }} payment is already {{ active_attempt.get_status_display|lower }}.
+        <a href="{% url 'payments:invoice-payment-status' active_attempt.reference %}">View payment status</a>
+      </div>
+    {% else %}
+      <form class="form-panel" method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <fieldset class="mb-4">
+          <legend class="h5">Choose a payment method</legend>
+          {% for radio in form.provider %}
+            <div class="form-check border rounded p-3 mb-2">
+              {{ radio.tag }}
+              <label class="form-check-label ms-2" for="{{ radio.id_for_label }}">
+                <strong>{{ radio.choice_label }}</strong>
+                {% if radio.data.value == 'paynow' %}
+                  <span class="d-block text-muted small">Continue to the existing Paynow secure checkout.</span>
+                {% else %}
+                  <span class="d-block text-muted small">Approve a secure EcoCash USSD prompt on your Econet handset.</span>
+                {% endif %}
+              </label>
+            </div>
+          {% endfor %}
+          {% for error in form.provider.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </fieldset>
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.mobile_number.id_for_label }}">{{ form.mobile_number.label }}</label>
+          {{ form.mobile_number }}
+          <div class="form-text">Required for EcoCash. Enter a Zimbabwean Econet number beginning 077 or 078.</div>
+          {% for error in form.mobile_number.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        {% if not paynow_configured %}<p class="alert alert-warning">Paynow invoice checkout is not configured.</p>{% endif %}
+        {% if not ecocash_configured %}<p class="alert alert-warning">EcoCash checkout is not configured. Contact the college finance office.</p>{% endif %}
+        <button class="btn btn-primary w-100" type="submit">Continue to payment</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

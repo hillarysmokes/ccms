@@ -174,7 +174,7 @@ def record_manual_payment(
     external_reference = (external_reference or '').strip() or None
     if amount <= 0:
         raise ValidationError('Payment amounts must be greater than zero.')
-    if method not in dict(Payment.METHOD_CHOICES) or method == 'paynow':
+    if method not in dict(Payment.METHOD_CHOICES) or method in {'paynow', 'ecocash'}:
         raise ValidationError('Choose a valid manual payment method.')
     invoice = Invoice.objects.select_for_update().get(pk=invoice_id)
     if invoice.status in {'draft', 'cancelled'}:

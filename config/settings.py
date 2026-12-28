@@ -206,6 +206,24 @@ PAYNOW_RESULT_URL = env('PAYNOW_RESULT_URL', default='')
 PAYNOW_DEPOSIT_ENABLED = env('PAYNOW_DEPOSIT_ENABLED', default=False)
 PAYNOW_LIVE_APPROVED = env('PAYNOW_LIVE_APPROVED', default=False)
 
+# EcoCash Instant Payments
+ECOCASH_ENABLED = env('ECOCASH_ENABLED', default=False)
+ECOCASH_ENV = env('ECOCASH_ENV', default='sandbox')
+ECOCASH_BASE_URL = env(
+    'ECOCASH_BASE_URL',
+    default='https://developers.ecocash.co.zw/sandbox/payment/v1',
+)
+ECOCASH_USERNAME = env('ECOCASH_USERNAME', default='')
+ECOCASH_PASSWORD = env('ECOCASH_PASSWORD', default='')
+ECOCASH_MERCHANT_CODE = env('ECOCASH_MERCHANT_CODE', default='')
+ECOCASH_MERCHANT_NUMBER = env('ECOCASH_MERCHANT_NUMBER', default='')
+ECOCASH_MERCHANT_PIN = env('ECOCASH_MERCHANT_PIN', default='')
+ECOCASH_MERCHANT_NAME = env('ECOCASH_MERCHANT_NAME', default='')
+ECOCASH_TERMINAL_ID = env('ECOCASH_TERMINAL_ID', default='')
+ECOCASH_COUNTRY_CODE = env('ECOCASH_COUNTRY_CODE', default='ZW')
+ECOCASH_LOCATION = env('ECOCASH_LOCATION', default='Harare')
+ECOCASH_NOTIFY_URL = env('ECOCASH_NOTIFY_URL', default='')
+
 # College Configuration
 COLLEGE_NAME = env('COLLEGE_NAME', default='Clyix Computer College')
 COLLEGE_EMAIL = env('COLLEGE_EMAIL', default='info@clyix.co.zw')

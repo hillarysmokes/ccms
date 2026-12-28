@@ -177,6 +177,7 @@ class InvoiceLine(TimeStampedModel):
 class Payment(TimeStampedModel):
     METHOD_CHOICES = (
         ('paynow', _('Paynow')),
+        ('ecocash', _('EcoCash')),
         ('bank_transfer', _('Bank Transfer')),
         ('cash', _('Cash')),
         ('mobile_money', _('Mobile Money')),

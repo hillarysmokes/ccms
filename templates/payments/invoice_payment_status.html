@@ -1,0 +1,49 @@
+{% extends "base/base.html" %}
+{% block title %}Payment status | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero">
+  <div class="container">
+    <a class="back-link" href="{% url 'finance:student-invoice-list' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> My invoices</a>
+    <span class="eyebrow eyebrow-blue">INVOICE PAYMENT</span>
+    <h1>Payment {{ attempt.get_status_display }}</h1>
+    <p>Invoice {{ invoice.invoice_number }} · {{ attempt.get_provider_display }} · {{ attempt.currency }} {{ attempt.amount|floatformat:2 }}</p>
+  </div>
+</header>
+<section class="section">
+  <div class="container reading-column">
+    {% if attempt.status == 'paid' %}
+      <div class="alert alert-success" role="status">
+        <h2 class="h5">Payment confirmed</h2>
+        <p class="mb-1">Invoice {{ invoice.invoice_number }} has been updated.</p>
+        <p class="mb-0">Transaction reference: <strong>{{ attempt.provider_reference }}</strong></p>
+      </div>
+      {% if attempt.payment_id %}<a class="btn btn-primary" href="{% url 'finance:receipt' attempt.payment_id %}">Download receipt</a>{% endif %}
+    {% elif attempt.status == 'failed' %}
+      <div class="alert alert-danger" role="alert">
+        <h2 class="h5">Payment was not completed</h2>
+        <p class="mb-0">No payment was applied to invoice {{ invoice.invoice_number }}. You can try another method.</p>
+      </div>
+      <a class="btn btn-primary" href="{% url 'payments:invoice-checkout' invoice.pk %}">Choose another payment method</a>
+    {% elif attempt.status == 'review' %}
+      <div class="alert alert-warning" role="status">
+        <h2 class="h5">Payment needs reconciliation</h2>
+        <p class="mb-0">The provider response could not be verified. No amount has been credited. Please contact the finance office before retrying.</p>
+      </div>
+    {% else %}
+      <div class="alert alert-info" role="status">
+        <h2 class="h5">Waiting for payment confirmation</h2>
+        {% if attempt.provider == 'ecocash' %}
+          <p>Approve the USSD prompt on {{ attempt.customer_ecocash_number }}. Keep this page open or check again below.</p>
+        {% else %}
+          <p>Complete the payment in the Paynow checkout. This page will show the result after the provider confirms it.</p>
+        {% endif %}
+        <p class="mb-0">Reference: <strong>{{ attempt.reference_code }}</strong></p>
+      </div>
+      <form method="post" action="{% url 'payments:invoice-payment-refresh' attempt.reference %}">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit">Check payment status</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

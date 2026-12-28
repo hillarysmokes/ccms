@@ -59,7 +59,8 @@ InvoiceLineFormSet = inlineformset_factory(
 
 class ManualPaymentForm(forms.Form):
     METHOD_CHOICES = tuple(
-        choice for choice in Payment.METHOD_CHOICES if choice[0] != 'paynow'
+        choice for choice in Payment.METHOD_CHOICES
+        if choice[0] not in {'paynow', 'ecocash'}
     )
     amount = forms.DecimalField(
         max_digits=10,
