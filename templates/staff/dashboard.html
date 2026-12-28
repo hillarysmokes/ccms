@@ -1,0 +1,10 @@
+{% extends "base/base.html" %}
+{% block title %}Staff workspace | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="portal-header"><div class="container"><span class="eyebrow eyebrow-blue">ADMINISTRATION</span><h1>Staff workspace</h1><p>Staff directory and college operations overview.</p></div></header>
+<section class="section"><div class="container">
+  <div class="row g-3 mb-5"><div class="col-md-3"><article class="metric-card"><span>Staff profiles</span><strong>{{ staff_count }}</strong></article></div><div class="col-md-3"><article class="metric-card"><span>Active staff</span><strong>{{ active_staff_count }}</strong></article></div><div class="col-md-3"><article class="metric-card"><span>Students</span><strong>{{ student_count }}</strong></article></div><div class="col-md-3"><article class="metric-card"><span>Pending applications</span><strong>{{ pending_applications }}</strong></article></div></div>
+  <div class="section-heading"><div><span class="eyebrow eyebrow-blue">PEOPLE</span><h2>Staff profiles</h2></div><div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{% url 'staff:profile-list' %}">Directory</a><a class="btn btn-primary" href="{% url 'staff:profile-create' %}">Add staff profile</a></div></div>
+  <div class="table-responsive"><table class="table portal-table align-middle"><thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Department</th><th>Status</th></tr></thead><tbody>{% for profile in recent_staff %}<tr><td><a href="{% url 'staff:profile-detail' profile.pk %}">{{ profile.staff_id }}</a></td><td>{{ profile.user.get_full_name|default:profile.user.username }}</td><td>{{ profile.job_title }}</td><td>{{ profile.department }}</td><td><span class="status-pill status-{{ profile.status }}">{{ profile.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state compact">No staff profiles have been added.</div></td></tr>{% endfor %}</tbody></table></div>
+</div></section>
+{% endblock %}

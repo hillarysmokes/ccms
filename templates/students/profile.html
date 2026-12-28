@@ -1,0 +1,9 @@
+{% extends "base/base.html" %}
+{% block title %}My profile | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><a class="back-link" href="{% url 'student:dashboard' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Student portal</a><span class="eyebrow eyebrow-blue">STUDENT PROFILE</span><h1>Contact details</h1><p>Update your phone, address and emergency contact details.</p></div></header>
+<section class="section"><div class="container reading-column"><form class="form-panel" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}
+  <button class="btn btn-primary" type="submit">Save profile</button>
+</form></div></section>
+{% endblock %}

@@ -10,24 +10,13 @@ django-crispy-forms==2.3
 crispy-bootstrap5==0.7
 
 # PDF generation
-WeasyPrint==61.2
+reportlab==4.2.5
 
 # Paynow integration
 requests==2.32.3
 
-# API and serialization
-djangorestframework==3.15.0
-
-# Authentication and permissions
-djangocontrib-django-jwt==2.0.0
-
-# Admin enhancements
-django-admin-interface==0.27.0
-
-# Utilities
-python-dateutil==2.9.0
+# Image processing
 Pillow==11.1.0
-pytz==2024.2
 
 # Development
 django-debug-toolbar==4.4.6
@@ -45,6 +34,3 @@ factory-boy==3.3.1
 # Production server
 gunicorn==23.0.0
 whitenoise==6.8.2
-
-# Logging and monitoring
-django-audit-log==0.7.0

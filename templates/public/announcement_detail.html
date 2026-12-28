@@ -1,0 +1,6 @@
+{% extends "base/base.html" %}
+{% block title %}{{ announcement.title }} | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container reading-column"><a class="back-link" href="{% url 'website:announcement-list' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All announcements</a><span class="eyebrow eyebrow-blue">{{ announcement.get_category_display }}</span><h1>{{ announcement.title }}</h1><p>{{ announcement.published_date|date:"j F Y" }}</p></div></header>
+<section class="section"><article class="container reading-column rich-copy">{{ announcement.body|linebreaks }}</article></section>
+{% endblock %}

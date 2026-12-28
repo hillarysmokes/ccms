@@ -9,14 +9,15 @@ import os
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Load environment variables from .env file
 env = environ.Env(
-    DEBUG=(bool, True),
-    ALLOWED_HOSTS=(list, ['localhost', '127.0.0.1']),
+    DEBUG=(bool, False),
+    ALLOWED_HOSTS=(list, []),
     DB_ENGINE=(str, 'django.db.backends.sqlite3'),
     DB_HOST=(str, ''),
     DB_PORT=(str, ''),
@@ -28,12 +29,25 @@ if env_file.exists():
     environ.Env.read_env(env_file)
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env('SECRET_KEY', default='django-insecure-change-this-in-production')
-
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DEBUG')
+SECRET_KEY = env('SECRET_KEY', default='')
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = 'django-insecure-local-development-only'
+    else:
+        raise ImproperlyConfigured('SECRET_KEY must be configured outside development.')
+if not DEBUG and (
+    SECRET_KEY.startswith('django-insecure')
+    or SECRET_KEY == 'your-secret-key-change-this-in-production'
+):
+    raise ImproperlyConfigured('Replace the example SECRET_KEY before production use.')
 
-ALLOWED_HOSTS = env('ALLOWED_HOSTS')
+ALLOWED_HOSTS = env(
+    'ALLOWED_HOSTS',
+    default=['localhost', '127.0.0.1'] if DEBUG else [],
+)
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured('ALLOWED_HOSTS must be configured outside development.')
 
 # Application definition
 INSTALLED_APPS = [
@@ -67,6 +81,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'apps.core.middleware.ContentSecurityPolicyMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -155,7 +170,21 @@ STATICFILES_DIRS = [
 
 # Media files (User uploads)
 MEDIA_URL = env('MEDIA_URL', default='/media/')
-MEDIA_ROOT = env('MEDIA_ROOT', default=BASE_DIR / 'media')
+MEDIA_ROOT = Path(env('MEDIA_ROOT', default=BASE_DIR / 'media')).resolve()
+PRIVATE_MEDIA_ROOT = Path(env(
+    'PRIVATE_MEDIA_ROOT',
+    default=BASE_DIR.parent / 'ccms-private-media',
+)).resolve()
+if PRIVATE_MEDIA_ROOT == MEDIA_ROOT or MEDIA_ROOT in PRIVATE_MEDIA_ROOT.parents:
+    raise ImproperlyConfigured('PRIVATE_MEDIA_ROOT must be outside the public MEDIA_ROOT.')
+
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; "
+    "frame-ancestors 'none'; script-src 'self' https://cdn.jsdelivr.net; "
+    "style-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com "
+    "https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com "
+    "https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'"
+)
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -182,6 +211,7 @@ COLLEGE_NAME = env('COLLEGE_NAME', default='Clyix Computer College')
 COLLEGE_EMAIL = env('COLLEGE_EMAIL', default='info@clyix.co.zw')
 COLLEGE_PHONE = env('COLLEGE_PHONE', default='')
 COLLEGE_LOCATION = env('COLLEGE_LOCATION', default='')
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default=COLLEGE_EMAIL)
 
 # Email Configuration
 EMAIL_BACKEND = env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
@@ -196,13 +226,11 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_BROWSER_XSS_FILTER = True
-    SECURE_CONTENT_SECURITY_POLICY = {
-        "default-src": ("'self'",),
-        "script-src": ("'self'", "'unsafe-inline'", "cdn.jsdelivr.net"),
-        "style-src": ("'self'", "'unsafe-inline'", "cdn.jsdelivr.net"),
-        "img-src": ("'self'", "data:", "https:"),
-    }
+    SECURE_HSTS_SECONDS = 31_536_000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = 'same-origin'
+    X_FRAME_OPTIONS = 'DENY'
 
 # Logging Configuration
 LOGGING = {

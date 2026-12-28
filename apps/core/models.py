@@ -5,8 +5,12 @@ Provides base classes and shared models used across the system.
 """
 
 from django.db import models
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+from apps.core.validators import validate_image_upload
 
 
 class TimeStampedModel(models.Model):
@@ -82,12 +86,20 @@ class Settings(TimeStampedModel):
         upload_to='college/',
         null=True,
         blank=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png', 'webp']),
+            validate_image_upload,
+        ],
     )
     college_banner = models.ImageField(
         _('college homepage banner'),
         upload_to='college/',
         null=True,
         blank=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png', 'webp']),
+            validate_image_upload,
+        ],
     )
 
     # Paynow Configuration
@@ -152,6 +164,10 @@ class Settings(TimeStampedModel):
     def __str__(self):
         return _('College Settings')
 
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
     @classmethod
     def objects_safe(cls):
         """Get or create the singleton settings instance."""
@@ -186,6 +202,15 @@ class AuditLog(TimeStampedModel):
         ('application_approve', _('Application Approved')),
         ('application_reject', _('Application Rejected')),
         ('student_enroll', _('Student Enrolled')),
+        ('staff_profile_create', _('Staff Profile Created')),
+        ('staff_profile_update', _('Staff Profile Updated')),
+        ('assessment_create', _('Assessment Created')),
+        ('attendance_create', _('Attendance Recorded')),
+        ('attendance_update', _('Attendance Updated')),
+        ('grade_create', _('Grade Recorded')),
+        ('grade_update', _('Grade Updated')),
+        ('notification_send', _('Notification Sent')),
+        ('application_update', _('Application Reviewed')),
         ('payment_create', _('Payment Created')),
         ('payment_verify', _('Payment Verified')),
         ('payment_correct', _('Payment Corrected')),
@@ -259,3 +284,11 @@ class AuditLog(TimeStampedModel):
 
     def __str__(self):
         return f'{self.action} - {self.entity_type}#{self.entity_id}'
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            raise ValidationError(_('Audit records are immutable.'))
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError(_('Audit records cannot be deleted.'))

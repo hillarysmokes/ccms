@@ -1,0 +1,33 @@
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand-lockup footer-brand" href="{% url 'website:home' %}">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span><strong>{{ site_name }}</strong><small>Technology education</small></span>
+      </a>
+      <p class="footer-copy">Practical learning for confident, capable digital futures.</p>
+    </div>
+    <div>
+      <h2 class="footer-heading">Explore</h2>
+      <a href="{% url 'website:course-list' %}">Courses</a>
+      <a href="{% url 'website:intake-list' %}">Available intakes</a>
+      <a href="{% url 'website:admissions' %}">Admissions</a>
+    </div>
+    <div>
+      <h2 class="footer-heading">College</h2>
+      <a href="{% url 'website:about' %}">About us</a>
+      <a href="{% url 'website:faq-list' %}">FAQs</a>
+      <a href="{% url 'website:contact' %}">Contact</a>
+    </div>
+    <div>
+      <h2 class="footer-heading">Get in touch</h2>
+      {% if site_email %}<a href="mailto:{{ site_email }}">{{ site_email }}</a>{% endif %}
+      {% if site_phone %}<a href="tel:{{ site_phone }}">{{ site_phone }}</a>{% endif %}
+      {% if site_location %}<span>{{ site_location }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>&copy; {% now "Y" %} {{ site_name }}</span>
+    <span><a href="{% url 'website:privacy' %}">Privacy</a><a href="{% url 'website:terms' %}">Terms</a></span>
+  </div>
+</footer>

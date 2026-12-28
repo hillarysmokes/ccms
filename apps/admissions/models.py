@@ -4,16 +4,19 @@ Admissions models for student registration and applications.
 Handles registration drafts, applications, admissions decisions, and enrollments.
 """
 
-from decimal import Decimal
 from uuid import uuid4
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import TimeStampedModel
+from apps.core.validators import validate_document_upload, validate_image_upload
 from apps.courses.models import Course, Intake
+from apps.documents.storage import private_document_storage
 
 
 class RegistrationDraft(TimeStampedModel):
@@ -41,6 +44,7 @@ class RegistrationDraft(TimeStampedModel):
     phone = models.CharField(
         _('phone number'),
         max_length=20,
+        blank=True,
     )
     whatsapp = models.CharField(
         _('WhatsApp number'),
@@ -63,6 +67,10 @@ class RegistrationDraft(TimeStampedModel):
         max_length=255,
         blank=True,
     )
+    address = models.TextField(_('address'), blank=True)
+    education_level = models.CharField(_('highest education level'), max_length=150, blank=True)
+    emergency_contact_name = models.CharField(_('emergency contact name'), max_length=255, blank=True)
+    emergency_contact_phone = models.CharField(_('emergency contact phone'), max_length=20, blank=True)
     # Application Info
     previous_experience = models.TextField(
         _('previous computer experience'),
@@ -110,6 +118,9 @@ class Application(TimeStampedModel):
     STATUS_CHOICES = (
         ('submitted', _('Submitted')),
         ('under_review', _('Under Review')),
+        ('awaiting_documents', _('Awaiting Documents')),
+        ('accepted', _('Accepted')),
+        ('waitlisted', _('Waitlisted')),
         ('approved', _('Approved')),
         ('rejected', _('Rejected')),
         ('withdrawn', _('Withdrawn')),
@@ -173,6 +184,16 @@ class Application(TimeStampedModel):
         _('rejection reason'),
         blank=True,
     )
+    applicant_name = models.CharField(_('applicant name'), max_length=255, blank=True)
+    applicant_email = models.EmailField(_('applicant email'), blank=True)
+    applicant_phone = models.CharField(_('applicant phone'), max_length=20, blank=True)
+    residential_area = models.CharField(_('residential area'), max_length=255, blank=True)
+    address = models.TextField(_('address'), blank=True)
+    education_level = models.CharField(_('highest education level'), max_length=150, blank=True)
+    previous_experience = models.TextField(_('previous computer experience'), blank=True)
+    enrollment_reason = models.TextField(_('reason for enrolling'), blank=True)
+    emergency_contact_name = models.CharField(_('emergency contact name'), max_length=255, blank=True)
+    emergency_contact_phone = models.CharField(_('emergency contact phone'), max_length=20, blank=True)
 
     class Meta:
         verbose_name = _('Application')
@@ -190,9 +211,49 @@ class Application(TimeStampedModel):
     def save(self, *args, **kwargs):
         if not self.reference_number:
             timestamp = timezone.now().strftime('%Y%m%d')
-            random_part = str(uuid4().int)[:6]
+            random_part = uuid4().hex[:12].upper()
             self.reference_number = f'APP{timestamp}{random_part}'
         super().save(*args, **kwargs)
+
+
+class ApplicationDocument(TimeStampedModel):
+    DOCUMENT_TYPES = (
+        ('identity', _('Identity document')),
+        ('education', _('Education record')),
+        ('other', _('Other supporting document')),
+    )
+
+    application = models.ForeignKey(
+        Application,
+        on_delete=models.CASCADE,
+        related_name='documents',
+    )
+    document_type = models.CharField(
+        _('document type'),
+        max_length=20,
+        choices=DOCUMENT_TYPES,
+        default='other',
+    )
+    file = models.FileField(
+        _('document'),
+        upload_to='applications/',
+        storage=private_document_storage,
+        validators=[
+            FileExtensionValidator(allowed_extensions=['pdf', 'jpg', 'jpeg', 'png']),
+            validate_document_upload,
+        ],
+    )
+    uploaded_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        related_name='application_documents_uploaded',
+    )
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'{self.application.reference_number} - {self.get_document_type_display()}'
 
 
 class Student(TimeStampedModel):
@@ -203,6 +264,14 @@ class Student(TimeStampedModel):
     """
 
     GENDER_CHOICES = (('M', _('Male')), ('F', _('Female')), ('O', _('Other')))
+    STATUS_CHOICES = (
+        ('active', _('Active')),
+        ('pending', _('Pending')),
+        ('suspended', _('Suspended')),
+        ('graduated', _('Graduated')),
+        ('withdrawn', _('Withdrawn')),
+        ('deferred', _('Deferred')),
+    )
 
     user = models.OneToOneField(
         User,
@@ -239,6 +308,32 @@ class Student(TimeStampedModel):
         max_length=255,
         blank=True,
     )
+    address = models.TextField(_('address'), blank=True)
+    emergency_contact_name = models.CharField(_('emergency contact name'), max_length=255, blank=True)
+    emergency_contact_phone = models.CharField(_('emergency contact phone'), max_length=20, blank=True)
+    photograph = models.ImageField(
+        _('photograph'),
+        upload_to='students/',
+        blank=True,
+        storage=private_document_storage,
+        validators=[
+            FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png']),
+            validate_image_upload,
+        ],
+    )
+    status = models.CharField(
+        _('status'),
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='active',
+    )
+    admission_application = models.OneToOneField(
+        Application,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='student_record',
+    )
     enrollment_date = models.DateField(
         _('enrollment date'),
         auto_now_add=True,
@@ -253,8 +348,17 @@ class Student(TimeStampedModel):
         verbose_name_plural = _('Students')
         ordering = ['-enrollment_date']
 
+    def clean(self):
+        super().clean()
+        if self.status == 'active' and not self.active:
+            self.active = True
+
     def __str__(self):
         return f'{self.student_id} - {self.user.get_full_name()}'
+
+    def save(self, *args, **kwargs):
+        self.active = self.status == 'active'
+        super().save(*args, **kwargs)
 
 
 class Enrollment(TimeStampedModel):
@@ -306,6 +410,22 @@ class Enrollment(TimeStampedModel):
             models.Index(fields=['intake', 'status']),
             models.Index(fields=['student', 'status']),
         ]
+
+    def clean(self):
+        super().clean()
+        if (
+            self.status == 'enrolled'
+            and self.intake_id
+            and self.intake.available_spots <= 0
+            and not (
+                self.pk
+                and Enrollment.objects.filter(
+                    pk=self.pk,
+                    status='enrolled',
+                ).exists()
+            )
+        ):
+            raise ValidationError(_('This intake has reached its capacity.'))
 
     def __str__(self):
         return f'{self.student.student_id} - {self.intake.code}'

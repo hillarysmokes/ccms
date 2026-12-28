@@ -1,0 +1,10 @@
+{% extends "base/base.html" %}
+{% block title %}News & announcements | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><span class="eyebrow eyebrow-blue">FROM THE COLLEGE</span><h1>News & announcements</h1><p>Updates, events and information from {{ site_name }}.</p></div></header>
+<section class="section"><div class="container">
+  <form class="filter-bar filter-bar-small" method="get"><label class="visually-hidden" for="announcement-category">Filter by type</label><select class="form-select" id="announcement-category" name="category"><option value="">All updates</option>{% for value,label in categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-primary" type="submit">Filter</button></form>
+  <div class="row g-4">{% for announcement in page_obj %}<div class="col-md-6 col-lg-4"><article class="news-card news-card-box"><span class="course-category">{{ announcement.get_category_display }}</span><h2><a href="{% url 'website:announcement-detail' announcement.slug %}">{{ announcement.title }}</a></h2><p>{{ announcement.excerpt }}</p><time datetime="{{ announcement.published_date|date:'c' }}">{{ announcement.published_date|date:"j F Y"|default:"College update" }}</time></article></div>
+  {% empty %}<div class="col-12"><div class="empty-state"><h2>No announcements yet</h2><p>Check back for college news and updates.</p></div></div>{% endfor %}</div>{% include "public/pagination.html" %}
+</div></section>
+{% endblock %}

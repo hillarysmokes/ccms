@@ -1,0 +1,5 @@
+{% extends "base/base.html" %}
+{% block title %}Message received | {{ site_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container"><div class="empty-state success-state"><i class="fa-regular fa-circle-check" aria-hidden="true"></i><h1>Thank you for contacting us</h1><p>Your message has been received by the college. We will follow up using the contact details you provided.</p><a class="btn btn-primary" href="{% url 'website:home' %}">Return to the homepage</a></div></div></section>
+{% endblock %}

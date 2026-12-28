@@ -5,35 +5,36 @@ application. It is intended to be a secure, server-rendered college management
 platform for public course information, admissions, student services, finance,
 academics and administration.
 
-> **Project status:** This repository is currently empty apart from this project
-> README. The Django application, migrations, tests and deployment files have not
-> yet been implemented. Do not use this repository for college operations or
-> accept payments through it.
+> **Project status:** This repository contains a working development build, but
+> it is not production-ready. Paynow checkout and server-side payment
+> verification are not implemented. First-time applicants are deliberately
+> prevented from submitting without the required verified USD 10 deposit; their
+> registration details remain saved as a draft. Saving a valid first draft
+> records an unpaid USD 10 deposit charge, but it cannot yet be paid or
+> credited to tuition. Do not use this build for college operations or accept
+> live payments.
 
 ## Functional reference and admission decision
 
-The existing PHP application in
-[`hillarysmokes/ccc`](https://github.com/hillarysmokes/ccc) is the functional
-reference. Its source, MySQL schema, registration and admission tests, Paynow
-service, settings, administrative routes and financial document generation were
-reviewed before writing this project outline.
+The legacy PHP application is maintained separately in
+[`hillarysmokes/ccc`](https://github.com/hillarysmokes/ccc). Its source is not
+included in this checkout; the behavioral requirements below are retained as
+the migration reference. Validate any future Paynow port against the legacy
+implementation and current official Paynow documentation.
 
-The PHP README and registration tests establish the current first-application
-workflow: a new applicant pays a one-time **USD 10 deposit** before their first
-course application is submitted. After Paynow verifies the payment, the system
-credits the deposit to the course invoice, submits the application, approves
-admission and creates the student's profile. The applicant is not enrolled until
-the remaining balance is paid and intake capacity is available. A deposit does
-not reserve a place, and subsequent applications on the same account do not incur
-another first-course deposit.
-
-An older Paynow configuration guide describes administrative review after payment;
-this conflicts with the implemented and tested workflow. CCMS 2.0 should preserve
-the tested automatic approval behavior for new first-course applications.
-Administrative review and approval remain available for applications handled
-through the existing administrative workflow. Applications for courses priced
-below USD 10 require administrative resolution; they must not create a negative
+The supplied migration requirements describe a one-time **USD 10 deposit**
+before an applicant's first course application. The deposit should be credited
+to tuition, should not reserve an intake place, and should not be charged again
+for later applications from the same account. The legacy application's source
+and tests are not included in this checkout; confirm its approval and payment
+rules before treating this outline as verified behavior. A course priced below
+USD 10 requires an explicit business decision and must not create a negative
 invoice balance.
+
+The current Django build uses staff review for applications and does not
+automatically approve an applicant after payment. The required deposit
+verification is not implemented, so first-time application submission remains
+blocked.
 
 ## Planned technology
 
@@ -43,7 +44,7 @@ invoice balance.
 - Bootstrap 5 and vanilla JavaScript.
 - Gunicorn or the WSGI server required by the selected DirectAdmin Python
   application manager.
-- ReportLab or WeasyPrint for PDFs.
+- ReportLab for PDFs.
 - Paynow Zimbabwe, using its current official integration documentation.
 
 The intended deployment is a Django monolith on DirectAdmin shared hosting.
@@ -63,7 +64,19 @@ Docker is optional for development and is not a production requirement.
 - Secure invoice, receipt and certificate PDFs; administrative reports, settings
   and audit history.
 
-These are planned capabilities, not claims that features are currently available.
+The development build currently includes the public website and catalog,
+account registration and password reset, resumable application drafts,
+admissions review, student profiles, private supporting-document downloads,
+manual invoices and payment/reversal records, PDF invoices and receipts,
+attendance and assessment grades, completion certificates, staff profiles,
+notifications, CSV reports and a restricted audit-log view. Features listed
+above that are not described in this paragraph remain planned or incomplete.
+
+An accepted application with a positive course fee creates an issued tuition
+invoice. Enrollment is created only after its balance is paid and capacity is
+checked transactionally. First-time applications remain blocked pending the
+USD 10 verified deposit workflow. A course priced below USD 10 must not be
+auto-credited into a negative invoice.
 
 ## Financial and Paynow requirements
 
@@ -92,11 +105,13 @@ Planned environment settings:
 | `PAYNOW_DEPOSIT_ENABLED` | Allow new deposit attempts | `false` |
 | `PAYNOW_LIVE_APPROVED` | Server-side live-mode approval | `false` |
 
-The dashboard may manage non-secret integration settings, but it must never
-display or replace the integration key. Consult
+Any future settings UI may manage non-secret integration settings, but it must
+never display or replace the integration key. The current checkout has no
+Paynow gateway implementation; no browser return or manually submitted status
+can confirm a payment. Consult
 [Paynow](https://www.paynow.co.zw/),
 [the merchant dashboard](https://dashboard.paynow.co.zw/) and
-[official Paynow documentation](https://docs.paynow.co.zw/) before implementing
+[official Paynow documentation](https://developers.paynow.co.zw/docs/paynow/quickstart/) before implementing
 or deploying the integration. Do not infer API, callback or verification behavior
 from this outline.
 
@@ -145,20 +160,21 @@ must be confirmed for the chosen hosting provider before deployment.
 
 ## Testing and release readiness
 
-The test suite must cover access control, admissions, capacity, payment
-verification and idempotency, ledger balances, corrections, reversals, document
-ownership and academic workflows. CI and local development should use a real
-MySQL-compatible test service rather than relying exclusively on SQLite.
+Run the local suite with `.venv/bin/python manage.py test`. It covers public
+routes, account and admissions access, the first-deposit submission gate,
+capacity, manual ledger posting and reversals, invoice/receipt PDFs, academic
+workflows, certificates, staff permissions, notifications, CSV exports and
+audit access. These tests currently use SQLite; MySQL/MariaDB behavior and a
+real merchant transaction have not been validated.
 
-No tests or production checks have been run for CCMS 2.0 because the application
-has not yet been created. Do not describe the application as complete or
-production-ready until its critical workflows, real merchant payment test,
-restoration procedure and intended hosting deployment have been verified.
+Do not describe the application as complete or production-ready until Paynow
+server-side verification and idempotency, live merchant testing, MySQL
+validation, restoration exercises and the intended hosting deployment have
+been verified.
 
 ## Operations documentation
 
-Before production use, add and maintain documentation for DirectAdmin setup,
-environment configuration, migrations, static and private media storage,
-database and media backups, restoration, HTTPS, Paynow reconciliation and
-incident handling. Backups must be stored separately from the primary database
-and restoration must be tested.
+See [DEVELOPMENT.md](./DEVELOPMENT.md) for current implementation and test
+status and [OPERATIONS.md](./OPERATIONS.md) for safe local setup, migrations,
+backups and the outstanding deployment requirements. Backups must be stored
+separately from the primary database and restoration must be tested.

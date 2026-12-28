@@ -1,0 +1,11 @@
+{% extends "base/base.html" %}
+{% block title %}Staff directory | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><a class="back-link" href="{% url 'staff:dashboard' %}">Staff workspace</a><span class="eyebrow eyebrow-blue">PEOPLE DIRECTORY</span><h1>Staff directory</h1><p>Find staff profiles by name, department or employee ID.</p></div></header>
+<section class="section"><div class="container">
+  <div class="section-heading"><h2>Staff profiles</h2><a class="btn btn-primary" href="{% url 'staff:profile-create' %}">Add staff profile</a></div>
+  <form class="filter-bar" method="get"><label class="visually-hidden" for="staff-query">Search staff</label><input class="form-control" id="staff-query" name="q" value="{{ query }}" placeholder="Search staff"><button class="btn btn-primary" type="submit">Search</button></form>
+  <div class="table-responsive"><table class="table portal-table align-middle"><thead><tr><th>Staff ID</th><th>Name</th><th>Email</th><th>Job title</th><th>Department</th><th>Status</th></tr></thead><tbody>{% for profile in page_obj %}<tr><td><a href="{% url 'staff:profile-detail' profile.pk %}">{{ profile.staff_id }}</a></td><td>{{ profile.user.get_full_name|default:profile.user.username }}</td><td>{{ profile.user.email|default:"—" }}</td><td>{{ profile.job_title }}</td><td>{{ profile.department }}</td><td><span class="status-pill status-{{ profile.status }}">{{ profile.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="6"><div class="empty-state compact">No matching staff profiles.</div></td></tr>{% endfor %}</tbody></table></div>
+  {% include "public/pagination.html" %}
+</div></section>
+{% endblock %}

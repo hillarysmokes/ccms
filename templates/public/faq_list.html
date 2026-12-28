@@ -1,0 +1,9 @@
+{% extends "base/base.html" %}
+{% block title %}Frequently asked questions | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><span class="eyebrow eyebrow-blue">NEED A HAND?</span><h1>Frequently asked questions</h1><p>Answers to common questions about courses and getting in touch.</p></div></header>
+<section class="section"><div class="container reading-column">
+  {% for faq in faqs %}<details class="faq-item"><summary>{{ faq.question }}</summary><div class="rich-copy">{{ faq.answer|linebreaks }}</div></details>
+  {% empty %}<div class="empty-state"><h2>Questions?</h2><p>Our team can help with course and admissions enquiries.</p><a class="btn btn-primary" href="{% url 'website:contact' %}">Contact us</a></div>{% endfor %}
+</div></section>
+{% endblock %}

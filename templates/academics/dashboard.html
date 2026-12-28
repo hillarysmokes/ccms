@@ -1,0 +1,10 @@
+{% extends "base/base.html" %}
+{% block title %}Academic workspace | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="portal-header"><div class="container"><span class="eyebrow eyebrow-blue">ACADEMIC SERVICES</span><h1>Academic workspace</h1><p>Manage class rosters, attendance and assessments.</p></div></header>
+<section class="section"><div class="container">
+  <div class="row g-3 mb-5"><div class="col-md-6"><article class="metric-card"><span>Assessments</span><strong>{{ assessment_count }}</strong><small>Across all course intakes</small></article></div><div class="col-md-6"><article class="metric-card"><span>Attendance records</span><strong>{{ attendance_count }}</strong><small>Recorded class sessions</small></article></div></div>
+  <div class="section-heading"><div><span class="eyebrow eyebrow-blue">TEACHING</span><h2>Active intakes</h2></div></div>
+  <div class="row g-3">{% for intake in intakes %}<div class="col-md-6"><article class="detail-panel h-100"><span class="course-category">{{ intake.code }}</span><h2>{{ intake.course.name }}</h2><p>{{ intake.start_date|date:"j M Y" }} – {{ intake.end_date|date:"j M Y" }} · {{ intake.venue }}</p><a class="btn btn-outline-primary" href="{% url 'academics:intake-detail' intake.pk %}">Open class roster</a></article></div>{% empty %}<div class="col-12"><div class="empty-state compact">There are no active intakes.</div></div>{% endfor %}</div>
+</div></section>
+{% endblock %}

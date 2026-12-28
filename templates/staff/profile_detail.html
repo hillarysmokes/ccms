@@ -1,0 +1,6 @@
+{% extends "base/base.html" %}
+{% block title %}{{ profile.staff_id }} | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><a class="back-link" href="{% if is_owner %}{% url 'staff:dashboard' %}{% else %}{% url 'staff:profile-list' %}{% endif %}">Back to staff</a><span class="eyebrow eyebrow-blue">STAFF PROFILE</span><h1>{{ profile.user.get_full_name|default:profile.user.username }}</h1><p>{{ profile.job_title }} · {{ profile.department }}</p></div></header>
+<section class="section"><div class="container reading-column"><div class="detail-panel"><dl class="course-facts"><div><dt>Staff ID</dt><dd>{{ profile.staff_id }}</dd></div><div><dt>Email</dt><dd>{{ profile.user.email|default:"&mdash;" }}</dd></div><div><dt>Phone</dt><dd>{{ profile.phone|default:"&mdash;" }}</dd></div><div><dt>Hire date</dt><dd>{{ profile.hire_date|date:"j F Y" }}</dd></div><div><dt>Status</dt><dd>{{ profile.get_status_display }}</dd></div></dl>{% if can_manage_staff %}<a class="btn btn-primary" href="{% url 'staff:profile-edit' profile.pk %}">Edit profile</a>{% endif %}</div></div></section>
+{% endblock %}

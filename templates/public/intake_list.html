@@ -1,0 +1,12 @@
+{% extends "base/base.html" %}
+{% block title %}Available intakes | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><span class="eyebrow eyebrow-blue">PLAN YOUR START</span><h1>Available intakes</h1><p>Explore upcoming course dates and application deadlines.</p></div></header>
+<section class="section"><div class="container">
+  <form class="filter-bar" method="get"><label class="visually-hidden" for="intake-course">Filter by course</label><select class="form-select" id="intake-course" name="course"><option value="">All courses</option>{% for course in courses %}<option value="{{ course.id }}" {% if selected_course == course.id|stringformat:"s" %}selected{% endif %}>{{ course.name }}</option>{% endfor %}</select><button class="btn btn-primary" type="submit">Filter intakes</button></form>
+  <div class="row g-3">
+  {% for intake in page_obj %}<div class="col-lg-6"><article class="intake-card intake-card-large"><div class="intake-date"><span>{{ intake.start_date|date:"M" }}</span><strong>{{ intake.start_date|date:"d" }}</strong></div><div class="intake-info"><span class="course-category">{{ intake.course.category.name|default:"Course" }}</span><h2><a href="{% url 'website:course-detail' intake.course.slug %}">{{ intake.course.name }}</a></h2><p><strong>{{ intake.code }}</strong> · {{ intake.start_date|date:"j M Y" }} – {{ intake.end_date|date:"j M Y" }}</p><p>{{ intake.training_days }} · {{ intake.start_time|time:"g:i A" }}–{{ intake.end_time|time:"g:i A" }} · {{ intake.venue }}</p><span class="spots-label">{{ intake.available_spots }} places available · Apply by {{ intake.application_closing_date|date:"j M Y" }}</span></div></article></div>
+  {% empty %}<div class="col-12"><div class="empty-state"><i class="fa-regular fa-calendar" aria-hidden="true"></i><h2>No open intakes right now</h2><p>Check the course catalogue or contact the college for upcoming schedules.</p><a class="btn btn-primary" href="{% url 'website:course-list' %}">Explore courses</a></div></div>{% endfor %}
+  </div>{% include "public/pagination.html" %}
+</div></section>
+{% endblock %}

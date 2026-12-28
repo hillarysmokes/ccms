@@ -1,0 +1,10 @@
+{% extends "base/base.html" %}
+{% block title %}Audit log | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><span class="eyebrow eyebrow-blue">ADMINISTRATION</span><h1>Audit log</h1><p>Immutable records of important admissions, finance and account events.</p></div></header>
+<section class="section"><div class="container">
+  <form class="filter-bar" method="get"><label class="visually-hidden" for="audit-query">Search audit log</label><input class="form-control" id="audit-query" name="q" value="{{ query }}" placeholder="Entity, user or description"><label class="visually-hidden" for="audit-action">Filter action</label><select class="form-select" id="audit-action" name="action"><option value="">All actions</option>{% for value,label in action_choices %}<option value="{{ value }}" {% if selected_action == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-primary" type="submit">Filter</button></form>
+  <div class="table-responsive"><table class="table portal-table align-middle"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Entity</th><th>Description</th></tr></thead><tbody>{% for record in page_obj %}<tr><td>{{ record.created_at|date:"j M Y H:i:s" }}</td><td>{{ record.user.get_username|default:"System" }}</td><td>{{ record.get_action_display }}</td><td>{{ record.entity_type }} #{{ record.entity_id }}</td><td>{{ record.description }}</td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state compact">No audit records match these filters.</div></td></tr>{% endfor %}</tbody></table></div>
+  {% include "public/pagination.html" %}
+</div></section>
+{% endblock %}

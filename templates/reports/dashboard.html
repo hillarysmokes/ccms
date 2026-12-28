@@ -1,0 +1,9 @@
+{% extends "base/base.html" %}
+{% block title %}Reports | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="portal-header"><div class="container"><span class="eyebrow eyebrow-blue">ADMINISTRATION</span><h1>College reports</h1><p>Download permission-scoped CSV exports for operational review.</p></div></header>
+<section class="section"><div class="container">
+  <div class="row g-3 mb-5"><div class="col-md-3"><article class="metric-card"><span>Applications</span><strong>{{ application_count }}</strong></article></div><div class="col-md-3"><article class="metric-card"><span>Students</span><strong>{{ student_count }}</strong></article></div><div class="col-md-3"><article class="metric-card"><span>Enrollments</span><strong>{{ enrollment_count }}</strong></article></div><div class="col-md-3"><article class="metric-card"><span>Issued invoices</span><strong>{{ invoice_count }}</strong></article></div></div>
+  <div class="row g-3">{% if can_view_admissions_report %}<div class="col-md-6"><article class="detail-panel h-100"><span class="course-category">ADMISSIONS</span><h2>Admissions register</h2><p>Application references, contact details, course choices and review status.</p><a class="btn btn-outline-primary" href="{% url 'reports:admissions-csv' %}">Download CSV</a></article></div>{% endif %}{% if can_view_finance_report %}<div class="col-md-6"><article class="detail-panel h-100"><span class="course-category">FINANCE</span><h2>Invoice ledger</h2><p>Issued invoice balances and net confirmed allocations. Drafts and cancelled invoices are excluded.</p><a class="btn btn-outline-primary" href="{% url 'reports:finance-csv' %}">Download CSV</a></article></div>{% endif %}</div>
+</div></section>
+{% endblock %}

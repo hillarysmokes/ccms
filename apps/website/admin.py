@@ -3,7 +3,13 @@ Admin interface configuration for website models.
 """
 
 from django.contrib import admin
-from .models import CourseCategory, Announcement, ContactSubmission
+from .models import (
+    Announcement,
+    CollegePage,
+    ContactSubmission,
+    CourseCategory,
+    FAQ,
+)
 
 
 @admin.register(CourseCategory)
@@ -52,3 +58,21 @@ class ContactSubmissionAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request):
         return False
+
+
+@admin.register(CollegePage)
+class CollegePageAdmin(admin.ModelAdmin):
+    prepopulated_fields = {'slug': ('title',)}
+    list_display = ('title', 'slug', 'published', 'updated_at')
+    list_filter = ('published',)
+    search_fields = ('title', 'body')
+    readonly_fields = ('created_at', 'updated_at')
+
+
+@admin.register(FAQ)
+class FAQAdmin(admin.ModelAdmin):
+    list_display = ('question', 'position', 'published', 'updated_at')
+    list_filter = ('published',)
+    search_fields = ('question', 'answer')
+    list_editable = ('position', 'published')
+    readonly_fields = ('created_at', 'updated_at')

@@ -1,0 +1,9 @@
+{% extends "base/base.html" %}
+{% block title %}{{ title }} | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><a class="back-link" href="{% url 'finance:invoice-detail' invoice.pk %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Invoice {{ invoice.invoice_number }}</a><span class="eyebrow eyebrow-blue">FINANCE WORKSPACE</span><h1>{{ title }}</h1><p>Invoice balance: {{ invoice.currency }} {{ invoice.balance_due|floatformat:2 }}{% if payment %} · Payment {{ payment.reference }}{% endif %}</p></div></header>
+<section class="section"><div class="container reading-column"><form class="form-panel" method="post">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}
+  <button class="btn btn-primary" type="submit">{% if payment %}Record reversal{% else %}Record payment{% endif %}</button>
+</form></div></section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base/base.html" %}
+{% block title %}Course categories | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><span class="eyebrow eyebrow-blue">BROWSE BY INTEREST</span><h1>Course categories</h1><p>Find a subject area that matches your ambitions.</p></div></header>
+<section class="section"><div class="container"><div class="row g-4">
+  {% for category in categories %}<div class="col-md-6 col-lg-4"><a class="category-card" href="{% url 'website:category-detail' category.slug %}"><span class="feature-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span><h2>{{ category.name }}</h2><p>{{ category.description|default:"Explore courses in this subject area." }}</p><span class="text-link">View courses <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a></div>
+  {% empty %}<div class="col-12"><div class="empty-state"><h2>Categories coming soon</h2><p>Browse all published courses in the meantime.</p><a class="btn btn-primary" href="{% url 'website:course-list' %}">Explore courses</a></div></div>{% endfor %}
+</div></div></section>
+{% endblock %}

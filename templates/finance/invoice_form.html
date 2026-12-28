@@ -1,0 +1,13 @@
+{% extends "base/base.html" %}
+{% block title %}{{ title }} | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><a class="back-link" href="{% url 'finance:invoice-list' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Invoices</a><span class="eyebrow eyebrow-blue">FINANCE WORKSPACE</span><h1>{{ title }}</h1><p>Draft invoices can be changed until they are issued.</p></div></header>
+<section class="section"><div class="container form-layout"><div class="form-intro"><h2>Invoice details</h2><p>Every issued invoice is retained in the ledger. Confirm the student, due date and line items before issuing.</p></div>
+<form class="form-panel" method="post" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}
+  <h2 class="form-section-title">Invoice lines</h2>{{ formset.management_form }}
+  {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+  {% for line_form in formset %}<fieldset class="invoice-line-form"><legend>Line {{ forloop.counter }}</legend>{{ line_form.id }}{% for field in line_form.visible_fields %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}</fieldset>{% endfor %}
+  <div class="form-actions"><a class="btn btn-outline-primary" href="{% url 'finance:invoice-list' %}">Cancel</a><button class="btn btn-primary" type="submit">Save draft</button></div>
+</form></div></section>
+{% endblock %}

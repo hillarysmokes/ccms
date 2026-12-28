@@ -1,0 +1,9 @@
+{% extends "base/base.html" %}
+{% block title %}{{ category.name }} courses | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><a class="back-link" href="{% url 'website:category-list' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All categories</a><span class="eyebrow eyebrow-blue">COURSE CATEGORY</span><h1>{{ category.name }}</h1><p>{{ category.description }}</p></div></header>
+<section class="section"><div class="container"><div class="row g-4">
+{% for course in page_obj %}<div class="col-md-6 col-lg-4"><article class="course-card"><div class="course-card-body"><span class="course-category">{{ category.name }}</span><h2><a href="{% url 'website:course-detail' course.slug %}">{{ course.name }}</a></h2><p>{{ course.short_description }}</p><div class="course-card-meta"><span>{{ course.duration_days }} days</span><span>{{ course.get_training_mode_display }}</span></div><a class="btn btn-outline-primary w-100 mt-3" href="{% url 'website:course-detail' course.slug %}">Course details</a></div></article></div>
+{% empty %}<div class="col-12"><div class="empty-state"><h2>No published courses in this category</h2><a class="btn btn-outline-primary" href="{% url 'website:course-list' %}">Browse all courses</a></div></div>{% endfor %}
+</div>{% include "public/pagination.html" %}</div></section>
+{% endblock %}

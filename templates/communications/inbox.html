@@ -1,0 +1,6 @@
+{% extends "base/base.html" %}
+{% block title %}Notifications | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><span class="eyebrow eyebrow-blue">MESSAGES</span><h1>Your notifications</h1><p>{{ unread_count }} unread notification{{ unread_count|pluralize }}.</p></div></header>
+<section class="section"><div class="container"><div class="notification-list">{% for notification in page_obj %}<article class="notification-card {% if not notification.read_at %}notification-unread{% endif %}"><div><span class="course-category">{% if notification.read_at %}Read{% else %}New{% endif %} · {{ notification.created_at|date:"j M Y, H:i" }}</span><h2>{{ notification.title }}</h2><p>{{ notification.body|linebreaksbr }}</p></div><form method="post" action="{% url 'communications:mark-read' notification.pk %}">{% csrf_token %}<button class="btn btn-outline-primary btn-sm" type="submit">{% if notification.link %}Open{% else %}Mark as read{% endif %}</button></form></article>{% empty %}<div class="empty-state"><i class="fa-regular fa-bell" aria-hidden="true"></i><h2>You are all caught up</h2><p>New college notifications will appear here.</p></div>{% endfor %}</div>{% include "public/pagination.html" %}</div></section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base/base.html" %}
+{% block title %}Compose notification | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><a class="back-link" href="{% url 'communications:sent-list' %}">Sent notifications</a><span class="eyebrow eyebrow-blue">COMMUNICATIONS</span><h1>Compose notification</h1><p>Send an in-app notification and, when available, an email to one account.</p></div></header>
+<section class="section"><div class="container reading-column"><form class="form-panel" method="post" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-primary" type="submit">Send notification</button></form></div></section>
+{% endblock %}

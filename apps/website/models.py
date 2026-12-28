@@ -5,10 +5,11 @@ Includes courses, categories, announcements, and contact submissions.
 """
 
 from django.db import models
-from django.utils.text import slugify
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import TimeStampedModel
+from apps.core.utils import unique_slug
 
 
 class CourseCategory(TimeStampedModel):
@@ -26,6 +27,7 @@ class CourseCategory(TimeStampedModel):
     slug = models.SlugField(
         _('URL slug'),
         unique=True,
+        blank=True,
         help_text=_('Auto-generated from name if left blank'),
     )
     description = models.TextField(
@@ -43,7 +45,7 @@ class CourseCategory(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            self.slug = unique_slug(self, self.name)
         super().save(*args, **kwargs)
 
 
@@ -67,6 +69,7 @@ class Announcement(TimeStampedModel):
     slug = models.SlugField(
         _('URL slug'),
         unique=True,
+        blank=True,
         help_text=_('Auto-generated from title if left blank'),
     )
     category = models.CharField(
@@ -113,7 +116,7 @@ class Announcement(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title)
+            self.slug = unique_slug(self, self.title)
         super().save(*args, **kwargs)
 
 
@@ -164,3 +167,41 @@ class ContactSubmission(TimeStampedModel):
 
     def __str__(self):
         return f'{self.name} - {self.subject}'
+
+
+class CollegePage(TimeStampedModel):
+    title = models.CharField(_('title'), max_length=200)
+    slug = models.SlugField(_('URL slug'), max_length=100, unique=True, blank=True)
+    body = models.TextField(_('page content'))
+    meta_description = models.CharField(_('meta description'), max_length=320, blank=True)
+    published = models.BooleanField(_('published'), default=False)
+
+    class Meta:
+        ordering = ['title']
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = unique_slug(self, self.title)
+        super().save(*args, **kwargs)
+
+
+class FAQ(TimeStampedModel):
+    question = models.CharField(_('question'), max_length=255)
+    answer = models.TextField(_('answer'))
+    position = models.PositiveSmallIntegerField(
+        _('display order'),
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(1000)],
+    )
+    published = models.BooleanField(_('published'), default=True)
+
+    class Meta:
+        ordering = ['position', 'question']
+        verbose_name = _('frequently asked question')
+        verbose_name_plural = _('frequently asked questions')
+
+    def __str__(self):
+        return self.question

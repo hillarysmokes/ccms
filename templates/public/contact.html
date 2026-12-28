@@ -1,0 +1,16 @@
+{% extends "base/base.html" %}
+{% block title %}Contact us | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><span class="eyebrow eyebrow-blue">WE'RE HERE TO HELP</span><h1>Get in touch</h1><p>Ask us about courses, intakes or the application process.</p></div></header>
+<section class="section"><div class="container contact-grid">
+  <div class="contact-panel"><span class="eyebrow eyebrow-blue">CONTACT DETAILS</span><h2>Talk to our team</h2><p>Send us a message and the college team will follow up.</p>{% if site_email %}<a class="contact-detail" href="mailto:{{ site_email }}"><i class="fa-regular fa-envelope" aria-hidden="true"></i>{{ site_email }}</a>{% endif %}{% if site_phone %}<a class="contact-detail" href="tel:{{ site_phone }}"><i class="fa-solid fa-phone" aria-hidden="true"></i>{{ site_phone }}</a>{% endif %}{% if site_location %}<span class="contact-detail"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ site_location }}</span>{% endif %}</div>
+  <form class="form-panel" method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="honeypot-field" aria-hidden="true">{{ form.website }}</div>
+    {% for field in form %}
+      {% if field.name != 'website' %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endif %}
+    {% endfor %}
+    <button class="btn btn-primary btn-lg w-100" type="submit" data-loading-label="Sending…">Send message <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i></button>
+  </form>
+</div></section>
+{% endblock %}

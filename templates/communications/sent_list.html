@@ -1,0 +1,6 @@
+{% extends "base/base.html" %}
+{% block title %}Sent notifications | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><span class="eyebrow eyebrow-blue">COMMUNICATIONS</span><h1>Sent notifications</h1><p>In-app messages and their delivery status.</p></div></header>
+<section class="section"><div class="container"><div class="section-heading"><h2>Messages sent</h2><a class="btn btn-primary" href="{% url 'communications:compose' %}">Compose notification</a></div><div class="table-responsive"><table class="table portal-table"><thead><tr><th>Sent</th><th>Recipient</th><th>Title</th><th>Email</th><th>Read</th></tr></thead><tbody>{% for notification in page_obj %}<tr><td>{{ notification.created_at|date:"j M Y H:i" }}</td><td>{{ notification.recipient.get_full_name|default:notification.recipient.username }}</td><td>{{ notification.title }}</td><td>{% if notification.email_sent_at %}Sent {{ notification.email_sent_at|date:"j M Y H:i" }}{% elif notification.recipient.email %}Not sent{% else %}No email address{% endif %}</td><td>{% if notification.read_at %}{{ notification.read_at|date:"j M Y H:i" }}{% else %}Unread{% endif %}</td></tr>{% empty %}<tr><td colspan="5">No notifications sent yet.</td></tr>{% endfor %}</tbody></table></div>{% include "public/pagination.html" %}</div></section>
+{% endblock %}

@@ -1,0 +1,26 @@
+# Local configuration and databases
+.env
+!.env.example
+*.sqlite3
+*.sqlite3-journal
+*.db
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Runtime and generated files
+logs/
+media/
+staticfiles/
+coverage.xml
+.coverage
+.pytest_cache/
+.mypy_cache/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,23 @@
+{% extends "base/base.html" %}
+{% block title %}Courses | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><span class="eyebrow eyebrow-blue">FIND YOUR PATH</span><h1>Explore our courses</h1><p>Browse practical technology courses and choose a learning path that fits your goals.</p></div></header>
+<section class="section"><div class="container">
+  <form class="filter-bar" method="get" role="search">
+    <label class="visually-hidden" for="course-search">Search courses</label><input id="course-search" class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search courses">
+    <label class="visually-hidden" for="course-category">Filter by category</label><select id="course-category" class="form-select" name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select>
+    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>Search</button>
+  </form>
+  <div class="row g-4">
+    {% for course in page_obj %}
+      <div class="col-md-6 col-lg-4"><article class="course-card">
+        {% if course.image %}<img class="course-card-image" src="{{ course.image.url }}" alt="">{% else %}<div class="course-card-image course-card-placeholder"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i></div>{% endif %}
+        <div class="course-card-body">{% if course.category %}<span class="course-category">{{ course.category.name }}</span>{% endif %}<h2><a href="{% url 'website:course-detail' course.slug %}">{{ course.name }}</a></h2><p>{{ course.short_description }}</p><div class="course-card-meta"><span><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ course.duration_days }} days</span><span>{{ course.get_training_mode_display }}</span></div><div class="course-fee">${{ course.fee|floatformat:2 }}</div><a class="btn btn-outline-primary w-100 mt-3" href="{% url 'website:course-detail' course.slug %}">Course details</a></div>
+      </article></div>
+    {% empty %}
+      <div class="col-12"><div class="empty-state"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><h2>No matching courses</h2><p>Try changing your search or browse all available courses.</p><a class="btn btn-outline-primary" href="{% url 'website:course-list' %}">Clear filters</a></div></div>
+    {% endfor %}
+  </div>
+  {% include "public/pagination.html" %}
+</div></section>
+{% endblock %}

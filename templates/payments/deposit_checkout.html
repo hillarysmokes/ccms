@@ -1,0 +1,25 @@
+{% extends "base/base.html" %}
+{% block title %}Deposit checkout | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><span class="eyebrow eyebrow-blue">ADMISSIONS</span><h1>Deposit checkout</h1><p>Your application details have been saved as a draft.</p></div></header>
+<section class="section"><div class="container reading-column">
+  <div class="detail-panel">
+    <h2>First-application deposit</h2>
+    {% if verified %}
+      <div class="alert alert-success" role="status">Your {{ deposit.currency }} {{ deposit.amount|floatformat:2 }} deposit has been verified. Return to your application to submit it.</div>
+    {% elif deposit.needs_review or deposit.payment_id or requires_reconciliation %}
+      <div class="alert alert-warning" role="status">This deposit requires financial review. Contact admissions before making another payment.</div>
+    {% else %}
+      <p><strong>Amount due: {{ deposit.currency }} {{ deposit.amount|floatformat:2 }}</strong></p>
+      {% if checkout_configured %}
+        <p>Your application remains a draft until Paynow confirms your payment.</p>
+        <form method="post" action="{% url 'payments:deposit-start' %}">{% csrf_token %}<button class="btn btn-primary mb-3" type="submit">Continue to Paynow</button></form>
+      {% else %}
+        <div class="alert alert-warning" role="status">Paynow checkout is not configured. Your application has not been submitted; contact admissions about any previous payment.</div>
+      {% endif %}
+    {% endif %}
+    <a class="btn btn-outline-primary" href="{% url 'admissions:apply' %}">Return to application</a>
+    <a class="text-link ms-2" href="{% url 'finance:student-invoice-list' %}">View my balance</a>
+  </div>
+</div></section>
+{% endblock %}

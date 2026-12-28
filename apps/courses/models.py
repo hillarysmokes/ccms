@@ -7,10 +7,15 @@ Courses are the main offerings of the college with intakes for enrollment.
 from decimal import Decimal
 
 from django.db import models
-from django.utils.text import slugify
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
+from django.core.validators import FileExtensionValidator
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import TimeStampedModel
+from apps.core.utils import unique_slug
+from apps.core.validators import validate_image_upload
 from apps.website.models import CourseCategory
 
 
@@ -39,6 +44,15 @@ class Instructor(TimeStampedModel):
     bio = models.TextField(
         _('biography'),
         blank=True,
+    )
+    avatar = models.ImageField(
+        _('profile image'),
+        upload_to='instructors/',
+        blank=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png', 'webp']),
+            validate_image_upload,
+        ],
     )
     active = models.BooleanField(
         _('active'),
@@ -78,6 +92,7 @@ class Course(TimeStampedModel):
     slug = models.SlugField(
         _('URL slug'),
         unique=True,
+        blank=True,
         help_text=_('Auto-generated from name if left blank'),
     )
     category = models.ForeignKey(
@@ -100,6 +115,7 @@ class Course(TimeStampedModel):
         max_digits=10,
         decimal_places=2,
         default=Decimal('0.00'),
+        validators=[MinValueValidator(Decimal('0.00'))],
         help_text=_('Course price in USD'),
     )
     duration_days = models.PositiveIntegerField(
@@ -129,6 +145,16 @@ class Course(TimeStampedModel):
         _('syllabus'),
         blank=True,
     )
+    image = models.ImageField(
+        _('course image'),
+        upload_to='courses/',
+        blank=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png', 'webp']),
+            validate_image_upload,
+        ],
+    )
+    featured = models.BooleanField(_('featured on website'), default=False)
     published = models.BooleanField(
         _('published'),
         default=False,
@@ -149,7 +175,7 @@ class Course(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+                self.slug = unique_slug(self, self.name)
         super().save(*args, **kwargs)
 
 
@@ -216,6 +242,11 @@ class Intake(TimeStampedModel):
     application_closing_date = models.DateField(
         _('application closing date'),
     )
+    application_open_date = models.DateField(
+        _('application opening date'),
+        null=True,
+        blank=True,
+    )
     training_mode = models.CharField(
         _('training mode'),
         max_length=20,
@@ -241,6 +272,30 @@ class Intake(TimeStampedModel):
     def __str__(self):
         return f'{self.course.name} - {self.code}'
 
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.end_date and self.start_date and self.end_date < self.start_date:
+            errors['end_date'] = _('End date must be on or after the start date.')
+        if (
+            self.application_open_date
+            and self.application_closing_date
+            and self.application_open_date > self.application_closing_date
+        ):
+            errors['application_open_date'] = _(
+                'Applications cannot open after the closing date.'
+            )
+        if (
+            self.pk
+            and self.max_capacity
+            and self.max_capacity < self.enrollment_count
+        ):
+            errors['max_capacity'] = _(
+                'Capacity cannot be lower than the current enrolled student count.'
+            )
+        if errors:
+            raise ValidationError(errors)
+
     @property
     def available_spots(self):
         """Calculate available enrollment spots."""
@@ -264,3 +319,14 @@ class Intake(TimeStampedModel):
             intake=self,
             status='enrolled'
         ).count()
+
+    @property
+    def is_application_open(self):
+        today = timezone.localdate()
+        opens = not self.application_open_date or self.application_open_date <= today
+        return (
+            self.status in {'open', 'almost_full'}
+            and opens
+            and self.application_closing_date >= today
+            and self.available_spots > 0
+        )
