@@ -6,9 +6,6 @@
 <section class="section"><div class="container reading-column">
   {% if page %}
     <div class="rich-copy">{{ page.body|linebreaks }}</div>
-  {% elif page_slug == 'admissions' or page_slug == 'application-instructions' %}
-    <div class="rich-copy"><p>To apply, create a student account, choose a published course and an open intake, then complete and submit the application form.</p><p>You can save your application as a draft and return to it after signing in. After submitting, use your account to track its status and any admissions decisions.</p><p>If the course or intake you need is not listed, contact the college for details.</p></div>
-    <div class="page-actions"><a class="btn btn-primary" href="{% url 'admissions:apply' %}">Start an application</a><a class="btn btn-outline-primary" href="{% url 'website:course-list' %}">Browse courses</a></div>
   {% else %}
     <div class="empty-state"><i class="fa-regular fa-file-lines" aria-hidden="true"></i><h2>This page has not been published</h2><p>The college has not yet published its {{ title|lower }}. For current information, contact us at <a href="mailto:{{ site_email }}">{{ site_email }}</a>.</p><a class="btn btn-primary" href="{% url 'website:contact' %}">Contact the college</a></div>
   {% endif %}

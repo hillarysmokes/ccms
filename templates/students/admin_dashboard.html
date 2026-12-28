@@ -1,0 +1,26 @@
+{% extends "base/base.html" %}
+{% block title %}Administration | {{ site_name }}{% endblock %}
+{% block content %}
+<header class="page-hero"><div class="container"><h1>Administration</h1>
+  <p>Students, courses and verified payments.</p>
+  <a class="btn btn-primary" href="{% url 'admin:index' %}">Manage records</a>
+</div></header>
+<section class="section"><div class="container">
+  <div class="row g-3 mb-5">
+    <div class="col-md"><div class="detail-panel">Students<br><strong>{{ student_count }}</strong></div></div>
+    <div class="col-md"><div class="detail-panel">Published courses<br><strong>{{ course_count }}</strong></div></div>
+    <div class="col-md"><div class="detail-panel">Verified USD collections<br><strong>{{ collections|default_if_none:"0.00"|floatformat:2 }}</strong></div></div>
+    <div class="col-md"><div class="detail-panel">Pending / review<br><strong>{{ pending_count }}</strong></div></div>
+    <div class="col-md"><div class="detail-panel">Failed<br><strong>{{ failed_count }}</strong></div></div>
+  </div>
+  <h2>Recent transactions</h2>
+  <div class="table-responsive"><table class="table"><thead><tr><th>Student</th><th>Provider</th><th>Reference</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for attempt in attempts %}<tr>
+      <td>{{ attempt.student.user }}</td><td>{{ attempt.get_provider_display }}</td>
+      <td>{{ attempt.reference_code }}<br>{{ attempt.provider_reference|default:"" }}</td>
+      <td>{{ attempt.currency }} {{ attempt.amount|floatformat:2 }}</td><td>{{ attempt.get_status_display }}{% if attempt.late_success %}<br>Late success: manual review required{% endif %}</td>
+      <td>{% if attempt.status != 'paid' and attempt.status != 'failed' %}<form method="post" action="{% url 'student:reconcile' attempt.reference %}">{% csrf_token %}<button class="btn btn-outline-primary btn-sm">Check provider</button></form>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="6">No transactions yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div></section>
+{% endblock %}

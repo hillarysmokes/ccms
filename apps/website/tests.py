@@ -1,5 +1,6 @@
 from datetime import date, time, timedelta
 
+from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
@@ -38,6 +39,27 @@ class PublicWebsiteTests(TestCase):
             ).status_code,
             200,
         )
+
+    def test_navigation_keeps_administration_to_superusers(self):
+        student = User.objects.create_user(username='student')
+        self.client.force_login(student)
+        response = self.client.get(reverse('website:course-list'))
+        self.assertNotContains(response, f'href="{reverse("admin:index")}"')
+        self.assertNotContains(response, f'href="{reverse("communications:inbox")}"')
+
+        admin = User.objects.create_superuser(username='admin', password='test-password')
+        self.client.force_login(admin)
+        response = self.client.get(reverse('website:course-list'))
+        self.assertContains(response, f'href="{reverse("admin:index")}"')
+        for route in (
+            'finance:dashboard',
+            'staff:dashboard',
+            'academics:dashboard',
+            'reports:dashboard',
+            'communications:sent-list',
+            'audit:log',
+        ):
+            self.assertNotContains(response, f'href="{reverse(route)}"')
 
     def test_unpublished_course_is_not_public(self):
         self.course.published = False

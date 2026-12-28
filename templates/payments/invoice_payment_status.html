@@ -3,7 +3,7 @@
 {% block content %}
 <header class="page-hero">
   <div class="container">
-    <a class="back-link" href="{% url 'finance:student-invoice-list' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> My invoices</a>
+    <a class="back-link" href="{% url 'student:dashboard' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> My account</a>
     <span class="eyebrow eyebrow-blue">INVOICE PAYMENT</span>
     <h1>Payment {{ attempt.get_status_display }}</h1>
     <p>Invoice {{ invoice.invoice_number }} · {{ attempt.get_provider_display }} · {{ attempt.currency }} {{ attempt.amount|floatformat:2 }}</p>

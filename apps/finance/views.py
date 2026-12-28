@@ -28,21 +28,7 @@ from .services import issue_invoice, record_manual_payment, reverse_payment
 
 
 def _can_manage_finance(user):
-    if user.is_superuser:
-        return True
-    return bool(
-        user.is_staff
-        and (
-            user.has_perm('finance.view_invoice')
-            or user.groups.filter(
-                name__in=(
-                    'Super Administrator',
-                    'College Administrator',
-                    'Finance Officer',
-                )
-            ).exists()
-        )
-    )
+    return user.is_active and user.is_superuser
 
 
 def _require_finance(user):

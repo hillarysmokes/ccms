@@ -16,9 +16,10 @@ class AccountFlowTests(TestCase):
             'password2': 'strong-password-92',
         })
 
-        self.assertRedirects(response, reverse('website:home'))
+        self.assertRedirects(response, reverse('student:dashboard'))
         user = User.objects.get(username='new-student')
-        self.assertTrue(user.groups.filter(name='Student').exists())
+        self.assertTrue(hasattr(user, 'student_profile'))
+        self.assertFalse(user.is_staff)
         self.assertTrue(user.check_password('strong-password-92'))
         self.assertIn('_auth_user_id', self.client.session)
 
@@ -53,7 +54,7 @@ class AccountFlowTests(TestCase):
             {'username': 'student', 'password': 'strong-password-92'},
         )
 
-        self.assertRedirects(response, reverse('website:home'))
+        self.assertRedirects(response, reverse('student:dashboard'))
 
     def test_repeated_failed_login_temporarily_locks_account_and_address(self):
         for _ in range(5):

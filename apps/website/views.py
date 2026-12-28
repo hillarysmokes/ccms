@@ -49,8 +49,6 @@ def home(request):
         'featured_courses': Course.objects.filter(
             published=True
         ).select_related('category').order_by('-featured', 'name')[:3],
-        'upcoming_intakes': _available_intakes()[:3],
-        'announcements': _published_announcements()[:3],
         'course_count': Course.objects.filter(published=True).count(),
     }
     return render(request, 'public/home.html', context)
@@ -97,7 +95,6 @@ def course_detail(request, slug):
     )
     return render(request, 'public/course_detail.html', {
         'course': course,
-        'intakes': _available_intakes().filter(course=course),
     })
 
 

@@ -144,7 +144,10 @@ def invoice_payment_status(request, reference):
         reference=reference,
         student__user=request.user,
     )
-    return _render_invoice_payment_status(request, attempt)
+    return render(request, 'payments/invoice_payment_status.html', {
+        'invoice': attempt.invoice,
+        'attempt': attempt,
+    })
 
 
 @login_required
@@ -168,21 +171,6 @@ def invoice_payment_refresh(request, reference):
         )
         messages.error(request, 'Payment status could not be verified yet. Please try again.')
     return redirect('payments:invoice-payment-status', attempt.reference)
-
-
-def _render_invoice_payment_status(request, attempt, error=None):
-    if request.method == 'POST':
-        return render(request, 'payments/invoice_payment_status.html', {
-            'invoice': attempt.invoice,
-            'attempt': attempt,
-            'refresh_error': error,
-        })
-    return render(request, 'payments/invoice_payment_status.html', {
-        'invoice': attempt.invoice,
-        'attempt': attempt,
-        'refresh_error': error,
-    })
-
 
 @csrf_exempt
 @require_POST

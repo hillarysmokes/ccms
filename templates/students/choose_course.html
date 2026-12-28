@@ -1,0 +1,10 @@
+{% extends "base/base.html" %}
+{% block title %}Select {{ course.name }} | {{ site_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container reading-column">
+  <h1>Select {{ course.name }}</h1>
+  <p>Course price: USD {{ course.fee|floatformat:2 }}.</p>
+  <p>Your first USD 10 deposit is credited toward your course. Access begins when the full course price is paid. You may change a pending course after unresolved payments have been settled.</p>
+  <form method="post">{% csrf_token %}<button class="btn btn-primary" type="submit">Select course</button></form>
+</div></section>
+{% endblock %}

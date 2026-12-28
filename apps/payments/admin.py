@@ -42,9 +42,9 @@ class PaynowAttemptAdmin(admin.ModelAdmin):
 class InvoicePaymentAttemptAdmin(admin.ModelAdmin):
     list_display = (
         'reference_code', 'invoice', 'provider', 'amount', 'currency',
-        'status', 'created_at',
+        'status', 'late_success', 'created_at',
     )
-    list_filter = ('provider', 'status', 'created_at')
+    list_filter = ('provider', 'status', 'late_success', 'created_at')
     search_fields = (
         'reference_code', 'client_correlator', 'provider_reference',
         'invoice__invoice_number', 'student__student_id',
@@ -53,7 +53,7 @@ class InvoicePaymentAttemptAdmin(admin.ModelAdmin):
         'invoice', 'student', 'provider', 'amount', 'currency',
         'customer_ecocash_number', 'client_correlator', 'reference_code',
         'provider_reference', 'status', 'api_response', 'checkout_url',
-        'poll_url', 'last_checked_at', 'payment', 'created_at', 'updated_at',
+        'poll_url', 'last_checked_at', 'late_success', 'payment', 'created_at', 'updated_at',
     )
 
     def has_add_permission(self, request):

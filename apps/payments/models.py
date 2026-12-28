@@ -123,6 +123,7 @@ class InvoicePaymentAttempt(TimeStampedModel):
     checkout_url = models.URLField(max_length=1000, blank=True)
     poll_url = models.URLField(max_length=1000, blank=True)
     last_checked_at = models.DateTimeField(null=True, blank=True)
+    late_success = models.BooleanField(default=False)
     payment = models.OneToOneField(
         'finance.Payment',
         on_delete=models.PROTECT,

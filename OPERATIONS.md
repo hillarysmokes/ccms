@@ -2,11 +2,12 @@
 
 ## Current production blockers
 
-This checkout is not ready for live college operations. Paynow checkout and
-server-side verification are not implemented; first-time applications cannot
-be submitted. MySQL/MariaDB, production SMTP, private-media hosting, and the
-target hosting provider have not been validated. Do not configure live
-payments or point the application at a production database.
+This checkout is not ready for live college operations. Invoice checkout for
+Paynow and EcoCash is implemented, but the provider integrations have not been
+validated against live merchant accounts. MySQL/MariaDB, production SMTP,
+private-media hosting, and the target hosting provider have not been
+validated. Do not configure live payments or point the application at a
+production database.
 
 ## Protect local data and secrets
 
@@ -64,13 +65,29 @@ with the restored database.
   host. Review `python manage.py check --deploy`.
 - Configure SMTP with a dedicated credential and test account registration,
   password reset, and notification email delivery.
+- Keep `ECOCASH_ENABLED=false` until EcoCash sandbox access is enabled, the
+  issued Basic Auth credentials and merchant values are installed as protected
+  environment variables, and whitelisted Econet test numbers are configured
+  in the EcoCash portal. The integration currently enables only the documented
+  sandbox base URL.
+- Set `ECOCASH_NOTIFY_URL` to the public HTTPS base URL for
+  `/payments/ecocash/notify/`; CCMS appends a per-attempt identifier. Callback
+  bodies are treated only as signals. CCMS confirms payment by querying the
+  EcoCash status endpoint with server-side credentials before allocating funds.
+  The published API reference does not specify callback authentication; confirm
+  any required provider-side callback verification with EcoCash before
+  production.
+- Test the EcoCash PIN scenarios, duplicate correlators, timeout recovery,
+  callback retries, transaction lookup, and invoice reconciliation in the
+  sandbox. An HTTP 200 charge response alone does not credit an invoice.
 - Review application roles and run `python manage.py setup_roles` only after
   verifying the deployment database and intended permissions.
 - Monitor application errors and audit events without logging passwords,
   payment credentials, or private document contents.
 - Rehearse database and private-media backup restoration before launch.
 - Keep Paynow disabled until its server-side verification, idempotency,
-  reconciliation and merchant sandbox tests are complete.
+  reconciliation, and merchant sandbox tests are complete. Existing Paynow
+  first-application deposit behavior remains separate from invoice checkout.
 
 No DirectAdmin or other production-host installation has been validated by
 this development guide.

@@ -9,6 +9,30 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+kept_admin_models = {
+    ('auth', 'user'),
+    ('admissions', 'student'),
+    ('core', 'settings'),
+    ('courses', 'course'),
+    ('finance', 'invoice'),
+    ('finance', 'payment'),
+    ('finance', 'paymentallocation'),
+    ('finance', 'paymentreversal'),
+    ('payments', 'firstapplicationdeposit'),
+    ('payments', 'paynowattempt'),
+    ('payments', 'invoicepaymentattempt'),
+    ('students', 'courseenrollment'),
+    ('students', 'creditentry'),
+    ('students', 'depositinvoice'),
+    ('students', 'courseinvoice'),
+    ('website', 'coursecategory'),
+    ('website', 'collegepage'),
+    ('website', 'contactsubmission'),
+}
+for model in tuple(admin.site._registry):
+    if (model._meta.app_label, model._meta.model_name) not in kept_admin_models:
+        admin.site.unregister(model)
+
 urlpatterns = [
     # Admin
     path('admin/', admin.site.urls),
@@ -22,35 +46,12 @@ urlpatterns = [
     # Student Portal
     path('student/', include('apps.students.urls', namespace='student')),
 
-    # Admissions
-    path('admissions/', include('apps.admissions.urls', namespace='admissions')),
-
     # Finance
     path('finance/', include('apps.finance.urls', namespace='finance')),
 
     # Payments
     path('payments/', include('apps.payments.urls', namespace='payments')),
 
-    # Courses
-    path('courses/', include('apps.courses.urls', namespace='courses')),
-
-    # Staff
-    path('staff/', include('apps.staff.urls', namespace='staff')),
-
-    # Academics
-    path('academics/', include('apps.academics.urls', namespace='academics')),
-
-    # Communications
-    path('communications/', include('apps.communications.urls', namespace='communications')),
-
-    # Reports
-    path('reports/', include('apps.reports.urls', namespace='reports')),
-
-    # Documents
-    path('documents/', include('apps.documents.urls', namespace='documents')),
-
-    # Audit
-    path('audit/', include('apps.audit.urls', namespace='audit')),
 ]
 
 # Serve media files in development

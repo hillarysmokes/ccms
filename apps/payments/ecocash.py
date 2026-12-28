@@ -11,6 +11,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from apps.admissions.models import Student
 from apps.finance.models import Invoice
 
 from .models import InvoicePaymentAttempt
@@ -151,9 +152,10 @@ def _api_amount(amount):
     return float(amount)
 
 
-def _save_attempt_response(attempt_id, body, status, api_response):
+@transaction.atomic
+def _save_attempt_response(attempt_id, status, api_response):
     attempt = InvoicePaymentAttempt.objects.select_for_update().get(pk=attempt_id)
-    if attempt.status == InvoicePaymentAttempt.Status.PAID:
+    if attempt.status in (InvoicePaymentAttempt.Status.PAID, InvoicePaymentAttempt.Status.FAILED):
         return attempt
     attempt.status = status
     attempt.api_response = api_response
@@ -167,6 +169,7 @@ def start_invoice_checkout(invoice_id, user, customer_number):
     customer_number = normalize_ecocash_number(customer_number)
 
     with transaction.atomic():
+        Student.objects.select_for_update().get(user=user, invoices__pk=invoice_id)
         invoice = Invoice.objects.select_for_update().select_related('student').get(
             pk=invoice_id,
             student__user=user,
@@ -232,14 +235,18 @@ def start_invoice_checkout(invoice_id, user, customer_number):
     try:
         http_status, body = _request('post', '/transactions/amount/', payload)
     except EcoCashTransportError:
-        InvoicePaymentAttempt.objects.filter(pk=attempt.pk).update(
+        InvoicePaymentAttempt.objects.filter(
+            pk=attempt.pk, status=InvoicePaymentAttempt.Status.STARTING,
+        ).update(
             status=InvoicePaymentAttempt.Status.UNKNOWN,
             updated_at=timezone.now(),
         )
         logger.warning('EcoCash charge outcome is unknown for attempt %s.', attempt.pk)
         return InvoicePaymentAttempt.objects.get(pk=attempt.pk)
     except EcoCashError:
-        InvoicePaymentAttempt.objects.filter(pk=attempt.pk).update(
+        InvoicePaymentAttempt.objects.filter(
+            pk=attempt.pk, status=InvoicePaymentAttempt.Status.STARTING,
+        ).update(
             status=InvoicePaymentAttempt.Status.REVIEW,
             updated_at=timezone.now(),
         )
@@ -252,24 +259,36 @@ def start_invoice_checkout(invoice_id, user, customer_number):
         and body.get('endUserId') == attempt.customer_ecocash_number
     )
     provider_reference = body.get('ecocashReference')
-    if (
-        http_status == 200
-        and expected
-        and body.get('transactionOperationStatus') == 'Charged'
-        and body.get('responseCode') == '00'
-        and isinstance(provider_reference, str)
-        and provider_reference
-    ):
-        attempt.provider_reference = provider_reference
-        attempt.status = InvoicePaymentAttempt.Status.PENDING
-    elif body.get('statusCode') in FAILED_ERROR_CODES:
-        attempt.status = InvoicePaymentAttempt.Status.FAILED
-    else:
-        attempt.status = InvoicePaymentAttempt.Status.REVIEW
-    attempt.api_response = body
-    attempt.save(update_fields=(
-        'provider_reference', 'status', 'api_response', 'updated_at',
-    ))
+    with transaction.atomic():
+        attempt = InvoicePaymentAttempt.objects.select_for_update().get(pk=attempt.pk)
+        if attempt.status != InvoicePaymentAttempt.Status.STARTING:
+            return attempt
+        if (
+            http_status == 200
+            and expected
+            and body.get('transactionOperationStatus') == 'Charged'
+            and body.get('responseCode') == '00'
+            and isinstance(provider_reference, str)
+            and provider_reference
+        ):
+            attempt.provider_reference = provider_reference
+            attempt.status = InvoicePaymentAttempt.Status.PENDING
+        elif body.get('statusCode') in FAILED_ERROR_CODES:
+            attempt.status = InvoicePaymentAttempt.Status.FAILED
+        else:
+            attempt.status = InvoicePaymentAttempt.Status.REVIEW
+        attempt.api_response = body
+        try:
+            with transaction.atomic():
+                attempt.save(update_fields=(
+                    'provider_reference', 'status', 'api_response', 'updated_at',
+                ))
+        except IntegrityError:
+            attempt.refresh_from_db()
+            attempt.status = InvoicePaymentAttempt.Status.REVIEW
+            attempt.api_response = body
+            attempt.save(update_fields=('status', 'api_response', 'updated_at'))
+            logger.exception('EcoCash reference collision for attempt %s.', attempt.pk)
     if attempt.status == InvoicePaymentAttempt.Status.REVIEW:
         logger.warning(
             'EcoCash charge requires reconciliation for attempt %s (HTTP %s).',
@@ -287,10 +306,9 @@ def refresh_invoice_checkout(attempt_id, *, callback=False):
             pk=attempt_id,
             provider=InvoicePaymentAttempt.Provider.ECOCASH,
         )
-        if attempt.status in {
-            InvoicePaymentAttempt.Status.PAID,
-            InvoicePaymentAttempt.Status.FAILED,
-        }:
+        if attempt.status == InvoicePaymentAttempt.Status.PAID or (
+            attempt.status == InvoicePaymentAttempt.Status.FAILED and not callback
+        ):
             return attempt
         now = timezone.now()
         if (
@@ -345,7 +363,6 @@ def refresh_invoice_checkout(attempt_id, *, callback=False):
     if not expected:
         _save_attempt_response(
             attempt.pk,
-            body,
             InvoicePaymentAttempt.Status.REVIEW,
             body,
         )
@@ -363,7 +380,6 @@ def refresh_invoice_checkout(attempt_id, *, callback=False):
         ):
             _save_attempt_response(
                 attempt.pk,
-                body,
                 InvoicePaymentAttempt.Status.REVIEW,
                 body,
             )
@@ -378,7 +394,6 @@ def refresh_invoice_checkout(attempt_id, *, callback=False):
     else:
         _save_attempt_response(
             attempt.pk,
-            body,
             InvoicePaymentAttempt.Status.PENDING,
             body,
         )

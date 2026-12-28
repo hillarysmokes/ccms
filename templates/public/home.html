@@ -1,86 +1,29 @@
 {% extends "base/base.html" %}
 {% block title %}{{ site_name }} | Learn. Build. Grow.{% endblock %}
 {% block content %}
-<section class="hero">
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <span class="eyebrow"><span class="eyebrow-dot"></span> Clyix Computer College</span>
-      <h1>Build the skills to <em>shape what's next.</em></h1>
-      <p>Practical computer and digital skills training designed to help you move forward with confidence.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="{% url 'website:course-list' %}">Explore courses <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i></a>
-        <a class="btn btn-light btn-lg" href="{% url 'website:admissions' %}">How to apply</a>
-      </div>
-      <div class="hero-note"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Learn practical skills. Create new opportunities.</div>
-    </div>
-    <div class="hero-art" aria-label="Digital education illustration" role="img">
-      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-      <div class="art-card">
-        <div class="art-card-top"><span class="art-window-dots"><i></i><i></i><i></i></span><span class="art-card-label">YOUR NEXT CHAPTER</span></div>
-        <div class="art-screen"><div class="screen-sidebar"><b></b><b></b><b></b><b></b></div><div class="screen-content"><i class="screen-line wide"></i><i class="screen-line"></i><div class="screen-panels"><b></b><b></b></div><i class="screen-line short"></i></div></div>
-        <div class="art-progress"><span>Skills in progress</span><span>01 / 04</span><div><i></i></div></div>
-      </div>
-      <span class="art-badge badge-top"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i> Practical learning</span>
-      <span class="art-badge badge-bottom"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Ideas into action</span>
+<section class="hero"><div class="container hero-grid">
+  <div class="hero-copy">
+    <span class="eyebrow"><span class="eyebrow-dot"></span> Clyix Computer College</span>
+    <h1>Build the skills to <em>shape what's next.</em></h1>
+    <p>Practical computer and digital skills training designed to help you move forward with confidence.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{% url 'website:course-list' %}">Explore courses</a>
+      <a class="btn btn-light btn-lg" href="{% url 'accounts:register' %}">Create an account</a>
     </div>
   </div>
-</section>
-
-<section class="section section-intro">
-  <div class="container intro-grid">
-    <div><span class="eyebrow eyebrow-blue">WELCOME TO CLYIX</span><h2 class="editorial-heading">Education that opens <em>new possibilities.</em></h2></div>
-    <div><p class="lead-copy">Whether you are starting out or building on what you know, find a course that fits your goals and take your next step.</p><a class="text-link" href="{% url 'website:about' %}">Discover our college <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+  <div class="hero-art" aria-label="Digital education illustration" role="img">
+    <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+    <div class="art-card"><div class="art-card-top"><span class="art-card-label">YOUR NEXT CHAPTER</span></div><div class="art-screen"><div class="screen-sidebar"><b></b><b></b><b></b></div><div class="screen-content"><i class="screen-line wide"></i><i class="screen-line"></i><div class="screen-panels"><b></b><b></b></div></div></div></div>
   </div>
-</section>
-
-<section class="section section-soft">
-  <div class="container">
-    <div class="section-heading"><div><span class="eyebrow eyebrow-blue">LEARN WITH PURPOSE</span><h2>Explore our courses</h2></div><a class="text-link" href="{% url 'website:course-list' %}">View all courses <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
-    <div class="row g-4">
-      {% for course in featured_courses %}
-        <div class="col-md-6 col-lg-4"><article class="course-card">
-          {% if course.image %}<img class="course-card-image" src="{{ course.image.url }}" alt="">{% else %}<div class="course-card-image course-card-placeholder"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i></div>{% endif %}
-          <div class="course-card-body">{% if course.category %}<span class="course-category">{{ course.category.name }}</span>{% endif %}<h3><a href="{% url 'website:course-detail' course.slug %}">{{ course.name }}</a></h3><p>{{ course.short_description }}</p><div class="course-card-meta"><span><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ course.duration_days }} days</span><span>{{ course.get_training_mode_display }}</span></div><a class="stretched-link visually-hidden-focusable" href="{% url 'website:course-detail' course.slug %}">View {{ course.name }}</a></div>
-        </article></div>
-      {% empty %}
-        <div class="col-12"><div class="empty-state"><i class="fa-solid fa-book-open" aria-hidden="true"></i><h3>Courses are being prepared</h3><p>Contact us to learn about upcoming training.</p><a class="btn btn-outline-primary" href="{% url 'website:contact' %}">Contact the college</a></div></div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container feature-grid">
-    <div class="feature-panel"><span class="eyebrow">WHY CLYIX</span><h2 class="editorial-heading">Confidence comes from <em>doing.</em></h2><p>Our course catalogue is built around practical technology learning. Explore the available options, compare schedules and choose a path that matches your ambition.</p><a class="btn btn-light" href="{% url 'website:intake-list' %}">See upcoming intakes</a></div>
-    <div class="feature-list">
-      <article><span class="feature-icon"><i class="fa-solid fa-compass" aria-hidden="true"></i></span><div><h3>Clear learning pathways</h3><p>Find course information, requirements and schedules in one place.</p></div></article>
-      <article><span class="feature-icon"><i class="fa-solid fa-laptop" aria-hidden="true"></i></span><div><h3>Flexible ways to learn</h3><p>Browse in-person, online and hybrid course options.</p></div></article>
-      <article><span class="feature-icon"><i class="fa-solid fa-people-group" aria-hidden="true"></i></span><div><h3>Support when you need it</h3><p>Our team is here to answer questions about courses and applications.</p></div></article>
-    </div>
-  </div>
-</section>
-
-<section class="section section-soft">
-  <div class="container">
-    <div class="section-heading"><div><span class="eyebrow eyebrow-blue">PLAN YOUR START</span><h2>Upcoming intakes</h2></div><a class="text-link" href="{% url 'website:intake-list' %}">Browse all intakes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
-    <div class="row g-3">
-      {% for intake in upcoming_intakes %}
-        <div class="col-lg-4"><article class="intake-card"><div class="intake-date"><span>{{ intake.start_date|date:"M" }}</span><strong>{{ intake.start_date|date:"d" }}</strong></div><div class="intake-info"><span class="course-category">{{ intake.course.name }}</span><h3>{{ intake.code }}</h3><p>{{ intake.start_date|date:"j M Y" }} – {{ intake.end_date|date:"j M Y" }}</p><span class="spots-label">{{ intake.available_spots }} places available</span></div><a class="intake-arrow" href="{% url 'website:course-detail' intake.course.slug %}" aria-label="View {{ intake.course.name }}"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></article></div>
-      {% empty %}
-        <div class="col-12"><div class="empty-state compact">No intakes are currently accepting applications. <a href="{% url 'website:contact' %}">Contact us</a> for updates.</div></div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-{% if announcements %}
-<section class="section">
-  <div class="container">
-    <div class="section-heading"><div><span class="eyebrow eyebrow-blue">WHAT'S HAPPENING</span><h2>News & announcements</h2></div><a class="text-link" href="{% url 'website:announcement-list' %}">All updates <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
-    <div class="row g-4">{% for announcement in announcements %}<div class="col-md-4"><article class="news-card"><span class="course-category">{{ announcement.get_category_display }}</span><h3><a href="{% url 'website:announcement-detail' announcement.slug %}">{{ announcement.title }}</a></h3><p>{{ announcement.excerpt }}</p><time datetime="{{ announcement.published_date|date:'c' }}">{{ announcement.published_date|date:"j F Y"|default:"College update" }}</time></article></div>{% endfor %}</div>
-  </div>
-</section>
-{% endif %}
-
-<section class="cta-band"><div class="container cta-content"><div><span class="eyebrow">YOUR NEXT STEP STARTS HERE</span><h2>Ready to learn something new?</h2><p>Explore courses or talk to our admissions team about finding the right fit.</p></div><a class="btn btn-light btn-lg" href="{% url 'website:course-list' %}">Find your course <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i></a></div></section>
+</div></section>
+<section class="section"><div class="container">
+  <div class="section-heading"><div><span class="eyebrow eyebrow-blue">LEARN WITH PURPOSE</span><h2>Explore our courses</h2></div><a class="text-link" href="{% url 'website:course-list' %}">View all courses</a></div>
+  <div class="row g-4">{% for course in featured_courses %}
+    <div class="col-md-6 col-lg-4"><article class="course-card">
+      {% if course.image %}<img class="course-card-image" src="{{ course.image.url }}" alt="">{% else %}<div class="course-card-image course-card-placeholder"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i></div>{% endif %}
+      <div class="course-card-body"><h3><a href="{% url 'website:course-detail' course.slug %}">{{ course.name }}</a></h3><p>{{ course.short_description }}</p><div class="course-fee">USD {{ course.fee|floatformat:2 }}</div></div>
+    </article></div>
+  {% empty %}<div class="col-12"><p>Courses are being prepared. <a href="{% url 'website:contact' %}">Contact us</a> for information.</p></div>{% endfor %}</div>
+</div></section>
+<section class="cta-band"><div class="container cta-content"><div><h2>Ready to learn something new?</h2><p>Choose your course and start building your future.</p></div><a class="btn btn-light btn-lg" href="{% url 'website:course-list' %}">Find your course</a></div></section>
 {% endblock %}

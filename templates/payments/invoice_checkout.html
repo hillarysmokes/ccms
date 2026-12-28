@@ -3,7 +3,7 @@
 {% block content %}
 <header class="page-hero">
   <div class="container">
-    <a class="back-link" href="{% url 'finance:student-invoice-list' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> My invoices</a>
+    <a class="back-link" href="{% url 'student:dashboard' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> My account</a>
     <span class="eyebrow eyebrow-blue">STUDENT FINANCES</span>
     <h1>Pay invoice {{ invoice.invoice_number }}</h1>
     <p>{% if invoice.application %}{{ invoice.application.course.name }}{% else %}{{ invoice.description|default:"Course fees" }}{% endif %}</p>

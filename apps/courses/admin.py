@@ -52,7 +52,19 @@ class CourseAdmin(admin.ModelAdmin):
     )
 
     def has_delete_permission(self, request, obj=None):
-        return False
+        if obj is None:
+            return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            and not obj.intakes.exists()
+            and not obj.applications.exists()
+            and not obj.course_orders.exists()
+        )
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop('delete_selected', None)
+        return actions
 
 
 @admin.register(Intake)

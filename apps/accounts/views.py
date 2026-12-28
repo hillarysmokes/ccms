@@ -3,7 +3,6 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.models import Group
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -54,7 +53,7 @@ def _record_login_failure(request, username):
 @require_http_methods(['GET', 'POST'])
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect('website:home')
+        return redirect('student:dashboard')
     form = LoginForm(request=request, data=request.POST or None)
     if request.method == 'POST':
         username = request.POST.get('username', '')
@@ -73,7 +72,7 @@ def login_view(request):
                 require_https=request.is_secure(),
             ):
                 return redirect(destination)
-            return redirect('website:home')
+            return redirect('student:dashboard')
         else:
             _record_login_failure(request, username)
     return render(request, 'accounts/auth.html', {
@@ -91,8 +90,9 @@ def register(request):
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
             user = form.save()
-            student_group, _ = Group.objects.get_or_create(name='Student')
-            user.groups.add(student_group)
+            from apps.students.services import ensure_student
+
+            ensure_student(user)
         login(request, user)
         messages.success(request, 'Your account is ready.')
         destination = request.POST.get('next') or request.GET.get('next')
@@ -102,7 +102,7 @@ def register(request):
             require_https=request.is_secure(),
         ):
             return redirect(destination)
-        return redirect('website:home')
+        return redirect('student:dashboard')
     return render(request, 'accounts/auth.html', {
         'form': form,
         'mode': 'register',

@@ -3,10 +3,15 @@ from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.shortcuts import redirect, render
-from django.views.decorators.http import require_http_methods
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.admissions.models import Student
+from apps.courses.models import Course
+from apps.finance.models import Invoice
+
+from .models import CourseEnrollment, DepositInvoice
+from .services import available_credit, course_balance_invoice, ensure_student, select_course
 
 
 class StudentProfileForm(forms.ModelForm):
@@ -57,25 +62,27 @@ def _student_for_user(user):
 
 @login_required
 def dashboard(request):
-    student = _student_for_user(request.user)
-    if not student:
-        messages.info(request, 'Your student portal will be available after admission.')
-        return redirect('admissions:application-list')
-    enrollments = student.enrollments.filter(
-        status='enrolled'
-    ).select_related('intake', 'intake__course', 'intake__instructor')
+    if request.user.is_superuser:
+        return redirect('student:admin-dashboard')
+    student = ensure_student(request.user)
+    enrollments = student.course_orders.select_related('course').exclude(status='switched')
+    deposit = DepositInvoice.objects.filter(student=student).select_related('invoice').first()
     return render(request, 'students/dashboard.html', {
         'student': student,
         'enrollments': enrollments,
+        'legacy_enrollments': student.enrollments.select_related('intake__course'),
+        'deposit': deposit,
+        'available_credit': available_credit(student),
+        'invoices': Invoice.objects.filter(student=student).exclude(
+            status__in=('draft', 'cancelled'),
+        ).prefetch_related('allocations__payment', 'online_payment_attempts'),
     })
 
 
 @login_required
 @require_http_methods(['GET', 'POST'])
 def profile(request):
-    student = _student_for_user(request.user)
-    if not student:
-        return redirect('admissions:application-list')
+    student = ensure_student(request.user)
     form = StudentProfileForm(
         request.POST or None,
         request.FILES or None,
@@ -89,3 +96,38 @@ def profile(request):
         'student': student,
         'form': form,
     })
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def choose_course(request, course_id):
+    course = get_object_or_404(Course, pk=course_id, published=True)
+    if request.method == 'POST':
+        try:
+            enrollment = select_course(request.user, course.pk)
+        except ValidationError as error:
+            messages.error(request, '; '.join(error.messages))
+            return redirect('student:dashboard')
+        messages.success(request, f'{course.name} has been selected.')
+        deposit = DepositInvoice.objects.select_related('invoice').get(student=enrollment.student)
+        if deposit.invoice.status != 'paid':
+            return redirect('payments:invoice-checkout', deposit.invoice_id)
+        return redirect('student:dashboard')
+    return render(request, 'students/choose_course.html', {'course': course})
+
+
+@login_required
+@require_POST
+def pay_balance(request, enrollment_id):
+    enrollment = get_object_or_404(
+        CourseEnrollment, pk=enrollment_id, student__user=request.user,
+    )
+    try:
+        invoice = course_balance_invoice(request.user, enrollment.pk)
+    except ValidationError as error:
+        messages.error(request, '; '.join(error.messages))
+        return redirect('student:dashboard')
+    if invoice is None:
+        messages.success(request, 'Your course is active.')
+        return redirect('student:dashboard')
+    return redirect('payments:invoice-checkout', invoice.pk)

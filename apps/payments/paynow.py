@@ -11,6 +11,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from apps.admissions.models import Student
 from apps.finance.models import Invoice, Payment, PaymentReversal
 
 from .models import FirstApplicationDeposit, InvoicePaymentAttempt, PaynowAttempt
@@ -208,7 +209,7 @@ def process_update(content):
         attempt = PaynowAttempt.objects.select_related('deposit').get(
             reference=notification['reference']
         )
-    except PaynowAttempt.DoesNotExist:
+    except (PaynowAttempt.DoesNotExist, ValidationError):
         return process_invoice_update(notification)
     except (KeyError, ValueError, ValidationError) as error:
         raise PaynowError('Unknown Paynow transaction.') from error
@@ -281,6 +282,7 @@ def start_invoice_checkout(invoice_id, user, return_url):
     if not checkout_configured():
         raise ValidationError('Paynow checkout is not configured.')
     with transaction.atomic():
+        Student.objects.select_for_update().get(user=user, invoices__pk=invoice_id)
         invoice = Invoice.objects.select_for_update().select_related('student').get(
             pk=invoice_id,
             student__user=user,
@@ -307,7 +309,7 @@ def start_invoice_checkout(invoice_id, user, return_url):
                     status=InvoicePaymentAttempt.Status.STARTING,
                 )
         except IntegrityError:
-            active = invoice.online_payment_attempts.filter(status__in=ACTIVE_STATUSES).first()
+            active = invoice.online_payment_attempts.filter(status__in=ACTIVE_STATES).first()
             if active:
                 return active
             raise ValidationError('A payment attempt could not be created.')
@@ -381,7 +383,13 @@ def refresh_invoice_checkout(attempt):
         raise PaynowError('Paynow invoice transaction requires reconciliation.')
     confirmed = _post(attempt.poll_url, {})
     status, provider_reference, poll_url = _check_invoice_status(confirmed, attempt)
-    if poll_url != attempt.poll_url:
+    if (
+        poll_url != attempt.poll_url
+        or (
+            attempt.provider_reference
+            and attempt.provider_reference != provider_reference
+        )
+    ):
         raise PaynowError('Paynow invoice polling URL changed.')
     if status in PAID_STATUSES:
         confirm_invoice_payment(attempt.pk, provider_reference)
@@ -434,6 +442,10 @@ def process_invoice_update(notification):
     if (
         provider_reference != notified_reference
         or confirmed_poll_url != poll_url
+        or (
+            attempt.provider_reference
+            and attempt.provider_reference != provider_reference
+        )
     ):
         raise PaynowError('Paynow invoice status confirmation did not match.')
     if confirmed_status not in PAID_STATUSES | REVIEW_STATUSES | {'cancelled'}:
@@ -445,4 +457,13 @@ def process_invoice_update(notification):
     attempt.save(update_fields=(
         'poll_url', 'provider_reference', 'api_response', 'updated_at',
     ))
-    refresh_invoice_checkout(attempt)
+    if confirmed_status in PAID_STATUSES:
+        confirm_invoice_payment(attempt.pk, provider_reference)
+    elif confirmed_status in REVIEW_STATUSES:
+        InvoicePaymentAttempt.objects.filter(pk=attempt.pk).exclude(
+            status=InvoicePaymentAttempt.Status.PAID,
+        ).update(status=InvoicePaymentAttempt.Status.REVIEW)
+    elif confirmed_status == 'cancelled':
+        InvoicePaymentAttempt.objects.filter(pk=attempt.pk).exclude(
+            status=InvoicePaymentAttempt.Status.PAID,
+        ).update(status=InvoicePaymentAttempt.Status.FAILED)

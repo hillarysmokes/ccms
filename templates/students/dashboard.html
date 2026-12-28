@@ -1,10 +1,65 @@
 {% extends "base/base.html" %}
 {% block title %}Student portal | {{ site_name }}{% endblock %}
 {% block content %}
-<header class="portal-header"><div class="container"><span class="eyebrow eyebrow-blue">STUDENT PORTAL</span><h1>Welcome, {{ request.user.first_name|default:request.user.username }}</h1><p>Your learning information in one place.</p></div></header>
+<header class="portal-header"><div class="container">
+  <span class="eyebrow eyebrow-blue">STUDENT PORTAL</span>
+  <h1>Welcome, {{ request.user.first_name|default:request.user.username }}</h1>
+  <p>Student number {{ student.student_id }}</p>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" href="{% url 'website:course-list' %}">Browse courses</a>
+    <a class="btn btn-outline-primary" href="{% url 'student:profile' %}">My profile</a>
+  </div>
+</div></header>
 <section class="section"><div class="container">
-  <div class="portal-welcome"><div><span class="course-category">STUDENT NUMBER</span><h2>{{ student.student_id }}</h2><p>{{ student.get_status_display }} student · Registered {{ student.enrollment_date|date:"j F Y" }}</p></div><div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-primary" href="{% url 'academics:student-academics' %}">Academic records</a><a class="btn btn-outline-primary" href="{% url 'finance:student-invoice-list' %}">View invoices</a><a class="btn btn-outline-primary" href="{% url 'student:profile' %}">Update profile</a></div></div>
-  <div class="section-heading mt-5"><div><span class="eyebrow eyebrow-blue">YOUR STUDIES</span><h2>Current enrolments</h2></div></div>
-  <div class="row g-4">{% for enrollment in enrollments %}<div class="col-md-6"><article class="detail-panel h-100"><span class="course-category">{{ enrollment.intake.code }}</span><h3 class="student-course-title">{{ enrollment.intake.course.name }}</h3><p class="muted-copy">{{ enrollment.intake.start_date|date:"j M Y" }} – {{ enrollment.intake.end_date|date:"j M Y" }}</p><p class="muted-copy">{{ enrollment.intake.training_days }} · {{ enrollment.intake.venue }}</p></article></div>{% empty %}<div class="col-12"><div class="empty-state"><h2>No current enrolments</h2><p>Your course enrolments will appear here.</p></div></div>{% endfor %}</div>
+  <div class="detail-panel mb-4">
+    <h2>Account credit: USD {{ available_credit|floatformat:2 }}</h2>
+    <p>Unused credit is applied to your next selected course.</p>
+    {% if deposit %}
+      <p>First course deposit: USD {{ deposit.invoice.total_amount|floatformat:2 }} &mdash; {{ deposit.invoice.get_status_display }}</p>
+      {% if deposit.invoice.status != 'paid' %}<a class="btn btn-primary" href="{% url 'payments:invoice-checkout' deposit.invoice.pk %}">Pay deposit</a>{% endif %}
+    {% else %}
+      <p>Select your first course to create your USD 10 deposit invoice.</p>
+    {% endif %}
+  </div>
+  <h2>Your courses</h2>
+  <div class="row g-4 mb-5">
+    {% for enrollment in enrollments %}
+      <div class="col-md-6"><article class="detail-panel h-100">
+        <h3>{{ enrollment.course.name }}</h3>
+        <p>{{ enrollment.get_status_display }}</p>
+        <dl>
+          <dt>Course price</dt><dd>USD {{ enrollment.price|floatformat:2 }}</dd>
+          <dt>Credit applied</dt><dd>USD {{ enrollment.amount_paid|floatformat:2 }}</dd>
+          <dt>Remaining</dt><dd>USD {{ enrollment.balance|floatformat:2 }}</dd>
+        </dl>
+        {% if enrollment.status == 'pending' and deposit.invoice.status == 'paid' %}
+          <form method="post" action="{% url 'student:pay-balance' enrollment.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Pay remaining balance</button></form>
+        {% endif %}
+        {% if enrollment.status == 'pending' %}<a class="text-link d-block mt-3" href="{% url 'website:course-list' %}">Change course</a>{% endif %}
+      </article></div>
+    {% empty %}<div class="col-12"><p>No courses selected yet.</p></div>{% endfor %}
+  </div>
+  {% if legacy_enrollments %}
+    <h2>Previous enrolments</h2>
+    <ul>{% for enrollment in legacy_enrollments %}<li>{{ enrollment.intake.course.name }} &mdash; {{ enrollment.get_status_display }}</li>{% endfor %}</ul>
+  {% endif %}
+  <h2>Invoices and payment history</h2>
+  <div class="table-responsive"><table class="table">
+    <thead><tr><th>Invoice</th><th>Amount</th><th>Status</th><th>Payments</th></tr></thead>
+    <tbody>{% for invoice in invoices %}<tr>
+      <td><a href="{% url 'finance:invoice-pdf' invoice.pk %}">{{ invoice.invoice_number }}</a><br>{{ invoice.description }}</td>
+      <td>{{ invoice.currency }} {{ invoice.total_amount|floatformat:2 }}</td>
+      <td>{{ invoice.get_status_display }}{% if invoice.balance_due > 0 %}<br><a href="{% url 'payments:invoice-checkout' invoice.pk %}">Pay or check status</a>{% endif %}</td>
+      <td>
+        {% for allocation in invoice.allocations.all %}{% if allocation.payment.status == 'confirmed' %}
+          {{ allocation.payment.get_method_display }}: {{ allocation.payment.reference }}
+          <a href="{% url 'finance:receipt' allocation.payment.pk %}">Receipt</a><br>
+        {% endif %}{% endfor %}
+        {% for attempt in invoice.online_payment_attempts.all %}
+          <a href="{% url 'payments:invoice-payment-status' attempt.reference %}">{{ attempt.get_provider_display }}: {{ attempt.get_status_display }}</a><br>
+        {% endfor %}
+      </td>
+    </tr>{% empty %}<tr><td colspan="4">No invoices yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
 </div></section>
 {% endblock %}

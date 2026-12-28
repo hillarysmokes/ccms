@@ -11,22 +11,14 @@
     <div class="collapse navbar-collapse" id="site-menu">
       <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
         <li class="nav-item"><a class="nav-link" href="{% url 'website:course-list' %}">Courses</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'website:intake-list' %}">Intakes</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'website:about' %}">About</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'website:contact' %}">Contact</a></li>
-        {% if can_manage_finance %}<li class="nav-item"><a class="nav-link" href="{% url 'finance:dashboard' %}">Finance</a></li>{% endif %}
-        {% if can_manage_staff %}<li class="nav-item"><a class="nav-link" href="{% url 'staff:dashboard' %}">Staff</a></li>{% endif %}
-        {% if can_manage_academics %}<li class="nav-item"><a class="nav-link" href="{% url 'academics:dashboard' %}">Academics</a></li>{% endif %}
-        {% if can_view_reports %}<li class="nav-item"><a class="nav-link" href="{% url 'reports:dashboard' %}">Reports</a></li>{% endif %}
-        {% if can_manage_communications %}<li class="nav-item"><a class="nav-link" href="{% url 'communications:sent-list' %}">Communications</a></li>{% endif %}
-        {% if can_view_audit %}<li class="nav-item"><a class="nav-link" href="{% url 'audit:log' %}">Audit log</a></li>{% endif %}
         {% if request.user.is_authenticated %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'communications:inbox' %}">Notifications</a></li>
-          <li class="nav-item ms-lg-2"><a class="btn btn-outline-primary btn-sm" href="{% url 'admissions:application-list' %}">My applications</a></li>
+          <li class="nav-item ms-lg-2"><a class="btn btn-outline-primary btn-sm" href="{% url 'student:dashboard' %}">{% if request.user.is_superuser %}Admin dashboard{% else %}My account{% endif %}</a></li>
           <li class="nav-item"><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-primary btn-sm" type="submit">Sign out</button></form></li>
         {% else %}
           <li class="nav-item ms-lg-2"><a class="btn btn-outline-primary btn-sm" href="{% url 'accounts:login' %}">Sign in</a></li>
-          <li class="nav-item"><a class="btn btn-primary btn-sm" href="{% url 'website:admissions' %}">Admissions</a></li>
+          <li class="nav-item"><a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">Create account</a></li>
         {% endif %}
       </ul>
     </div>

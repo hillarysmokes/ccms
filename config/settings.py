@@ -51,7 +51,7 @@ if not DEBUG and not ALLOWED_HOSTS:
 
 # Application definition
 INSTALLED_APPS = [
-    'django.contrib.admin',
+    'config.apps.CollegeAdminConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',

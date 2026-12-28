@@ -2,7 +2,7 @@
 {% block title %}{% if mode == 'login' %}Sign in{% else %}Create account{% endif %} | {{ site_name }}{% endblock %}
 {% block content %}
 <section class="auth-section"><div class="container auth-grid">
-  <div class="auth-intro"><span class="eyebrow">YOUR LEARNING JOURNEY</span><h1>{% if mode == 'login' %}Welcome back.{% else %}Take your next step.{% endif %}</h1><p>{% if mode == 'login' %}Sign in to continue to your college account.{% else %}Create an account to start an application and keep track of your progress.{% endif %}</p><a class="auth-back" href="{% url 'website:home' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to the college website</a></div>
+  <div class="auth-intro"><span class="eyebrow">YOUR LEARNING JOURNEY</span><h1>{% if mode == 'login' %}Welcome back.{% else %}Take your next step.{% endif %}</h1><p>{% if mode == 'login' %}Sign in to continue to your college account.{% else %}Create an account to choose courses and track your payments.{% endif %}</p><a class="auth-back" href="{% url 'website:home' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to the college website</a></div>
   <div class="auth-card"><div class="auth-card-heading"><span class="brand-mark" aria-hidden="true">C</span><h2>{% if mode == 'login' %}Sign in to CCMS{% else %}Create your account{% endif %}</h2><p>{% if mode == 'login' %}Use your college account details.{% else %}Your information is kept private and secure.{% endif %}</p></div>
     <form method="post" novalidate>{% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
       {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
